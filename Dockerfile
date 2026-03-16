@@ -38,8 +38,9 @@ COPY --from=frontend-builder /build/dist frontend/dist
 RUN mkdir -p scraped_data predictions
 
 # HF Spaces runs containers as uid 1000; Cloud Run runs as root — both work
-RUN chown -R 1000:1000 /app
-USER 1000
+RUN useradd -u 1000 -m appuser && chown -R 1000:1000 /app
+USER appuser
+ENV HOME=/home/appuser
 
 # Cloud Run injects $PORT; HF Spaces uses 7860
 EXPOSE 8080
