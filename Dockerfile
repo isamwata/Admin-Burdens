@@ -27,9 +27,8 @@ COPY backend/ backend/
 COPY scripts/ scripts/
 COPY config.json .
 
-# Download model files from HF Model Hub
-RUN pip install --no-cache-dir huggingface_hub && \
-    python -c "from huggingface_hub import snapshot_download; snapshot_download(repo_id='isamwata/belgian-staatsblad-model', local_dir='./model', repo_type='model')"
+# Model files bundled from git (no HF download needed)
+COPY model/ model/
 
 # Built frontend from Stage 1
 COPY --from=frontend-builder /build/dist frontend/dist
