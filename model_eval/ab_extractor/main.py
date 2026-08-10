@@ -29,6 +29,7 @@ import json
 import os
 import re
 import time
+import unicodedata
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Callable, Iterable
@@ -598,8 +599,17 @@ def _strip_fences(s: str) -> str:
 
 
 def _norm(s: str) -> str:
-    """Whitespace-insensitive form, for substring checks."""
-    return re.sub(r"\s+", " ", (s or "")).strip().lower()
+    """Whitespace- and case-insensitive form, for substring checks.
+
+    NFC is applied because the cleaner NFC-normalises the source text but the
+    model's output is not normalised at all. An accented character can be
+    encoded two ways — precomposed (U+00E9) or decomposed (U+0065 U+0301) — and
+    the two are byte-different while being identical to a reader. Without this,
+    a quote the model emits in NFD is rejected as "not found" against an NFC
+    haystack, and Dutch, French and German legal text is full of accents.
+    """
+    return re.sub(r"\s+", " ",
+                  unicodedata.normalize("NFC", s or "")).strip().lower()
 
 
 @dataclass
@@ -672,12 +682,21 @@ class ObligationExtractor:
         raw_obligations = payload.get("obligations", []) or []
         for i, ob in enumerate(raw_obligations):
             quote = ob.get("quote", "")
+            # The rejected text is carried into the problem message. Without it
+            # the ledger records only that a quote failed, never what failed, so
+            # the rejection rate cannot be diagnosed after the fact: a near-miss
+            # on whitespace, an accent encoding difference and an outright
+            # fabrication all look identical. `!r` is deliberate — it escapes
+            # newlines, which is exactly what you need to see when the suspicion
+            # is a whitespace or normalisation problem.
             if not quote or len(quote) < 10:
-                problems.append(f"obligation {i}: quote missing or too short")
+                problems.append(f"obligation {i}: quote missing or too short: "
+                                f"{quote[:200]!r}")
                 n_quote_rejected += 1
                 continue
             if _norm(quote) not in haystack:
-                problems.append(f"obligation {i}: quote not found in source")
+                problems.append(f"obligation {i}: quote not found in source: "
+                                f"{quote[:200]!r}")
                 n_quote_rejected += 1
                 continue
             if ob.get("duty_bearer_kind") not in DUTY_BEARER_KINDS:

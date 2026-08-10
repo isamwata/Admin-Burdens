@@ -24,6 +24,7 @@ assumed.
 | 7 | [Outputs and run history](07-outputs-and-run-history.md) | The reviewer workbook, what each sheet contains, what every run produced, and the current results. |
 | 8 | [Limitations and next steps](08-limitations-and-next-steps.md) | What is known to be wrong or incomplete, ranked by how much it affects the numbers. |
 | 9 | [The prompt, and a worked example](09-prompt-and-worked-example.md) | The full system prompt verbatim, and one real act traced end to end: source text → model JSON → validation → SCM verdict. |
+| 10 | [Workbook data dictionary](10-workbook-data-dictionary.md) | Every sheet and every column of `ab_analysis.xlsx`, what each value means, and how to read blanks correctly. Start here if you were handed the spreadsheet. |
 
 ---
 

@@ -189,6 +189,25 @@ rather than left at a round number.
 Affects **only the review flag**. Rejected obligations are dropped at validation time
 regardless, so changing it surfaces more or fewer documents but recovers nothing.
 
+**Do not re-derive it from the existing runs, though.** Every completed ledger was
+produced before the two validation fixes below, so 12.3% is an **upper bound on
+fabrication**, not a measurement of it. Re-derive the threshold after the next run.
+
+### Fixed, but only for future runs
+
+Two defects in the verbatim-quote check were corrected in `ab_extractor/main.py`
+(see [chapter 5 §5.5](05-llm-extraction.md#55-validation--four-layers)):
+
+| Defect | Effect on completed runs |
+|---|---|
+| `_norm` did not apply Unicode NFC, while the cleaner NFC-normalises the source. A quote emitted with decomposed accents was rejected as "not found" despite being identical to a reader. **9.9% of kept quotes contain accented characters**, so the failure mode was live throughout. | An unknown share of the 169 rejections may be correct quotes, not hallucinations. |
+| The rejected text was discarded on the `continue`; only the message `obligation 6: quote not found in source` was stored. | A near-miss on whitespace, an accent-encoding failure and an outright fabrication are indistinguishable in the ledgers. **The 12.3% cannot be decomposed retroactively.** |
+
+Both are fixed going forward — `_norm` normalises to NFC, and the first 200 characters
+of any rejected quote are carried into the `problems` message, `repr`-escaped so
+whitespace is visible. The next run will explain its own rejection rate; the existing
+ledgers never can.
+
 ---
 
 ## 8.8 🟡 No ground truth, so no measured accuracy

@@ -47,8 +47,9 @@ schema enum simultaneously. There is no second place to update.
 
 ## 9.2 The system prompt, verbatim
 
-<details>
-<summary><b>Click to expand — 275 lines, 16,047 characters, exactly as sent</b></summary>
+275 lines, 16,047 characters, reproduced exactly as sent to the model — with the
+taxonomy blocks and Python enums already interpolated. This is the string
+`SYSTEM_PROMPT` evaluates to at runtime, not the f-string source.
 
 ```text
 You extract information obligations from Belgian legislation published in the
@@ -326,8 +327,6 @@ Return ONLY a JSON object matching the schema. No markdown fences, no commentary
 An empty obligations list is a valid and common answer: many acts create no
 information obligation at all. Do not invent obligations to fill the schema.
 ```
-
-</details>
 
 ### Its structure
 
@@ -645,4 +644,4 @@ for o in rec.obligations:
 
 ---
 
-[← Back to index](README.md)
+**Next:** [10. Workbook data dictionary →](10-workbook-data-dictionary.md)

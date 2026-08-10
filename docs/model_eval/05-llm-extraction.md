@@ -294,7 +294,7 @@ flowchart TD
     IN["Model response — obligations[]"]
 
     L1{"<b>1. Quote present<br/>and ≥ 10 chars?</b>"}
-    L2{"<b>2. Quote found verbatim<br/>in the source text?</b><br/><i>whitespace-insensitive,<br/>case-insensitive</i>"}
+    L2{"<b>2. Quote found verbatim<br/>in the source text?</b><br/><i>NFC-normalised,<br/>whitespace-insensitive,<br/>case-insensitive</i>"}
     L3["<b>3. Vocabulary check</b><br/>duty_bearer_kind → 'unclear'<br/>io_id → 'IO-oth'<br/>cost_category → 'none'<br/>unknown AA codes stripped"]
     L4["<b>4. Contradiction check</b><br/>only when cost_category == 1.1"]
 
@@ -319,21 +319,91 @@ flowchart TD
 
 ### Layer 2 — the hallucination check
 
-```python
-def _norm(s):                       # whitespace-insensitive form
-    return re.sub(r"\s+", " ", (s or "")).strip().lower()
+A quote that cannot be found verbatim is a **fabricated provision**. This is the
+cheapest hallucination check available and costs one string search per obligation.
 
-if _norm(quote) not in _norm(source_text):
-    problems.append(f"obligation {i}: quote not found in source")
-    continue                        # the whole obligation is dropped
+```python
+def _norm(s: str) -> str:
+    """Whitespace- and case-insensitive form, for substring checks."""
+    return re.sub(r"\s+", " ",
+                  unicodedata.normalize("NFC", s or "")).strip().lower()
+
+
+haystack = _norm(source_text)          # normalised once, per document
+
+if not quote or len(quote) < 10:                        # gate 1: length floor
+    problems.append(f"obligation {i}: quote missing or too short: "
+                    f"{quote[:200]!r}")
+    n_quote_rejected += 1
+    continue                                            # obligation discarded
+
+if _norm(quote) not in haystack:                        # gate 2: substring test
+    problems.append(f"obligation {i}: quote not found in source: "
+                    f"{quote[:200]!r}")
+    n_quote_rejected += 1
+    continue                                            # obligation discarded
 ```
 
-A quote that cannot be found verbatim is a **fabricated provision**. This is the
-cheapest hallucination check available and costs one string search per obligation. It
-is deliberately forgiving about whitespace and case — the cleaner reflows text — and
-unforgiving about everything else.
+**What it searches.** `source_text` is the string actually sent to the model, not
+`raw_text` and not the database row. If `max_chars` were ever set and bit, a quote from
+the discarded tail would correctly fail — the model could not legitimately have seen it.
 
-**Rejection rates observed:** 169 of 1,376 obligations in the production run — **12.3%**.
+**Normalisation, and why each part is needed.** Applied to both sides:
+
+| Step | Reason |
+|---|---|
+| `unicodedata.normalize("NFC", …)` | The cleaner NFC-normalises the source; the model's output is not normalised at all. `é` can be precomposed (`U+00E9`) or decomposed (`U+0065 U+0301`) — byte-different, identical to a reader. **9.9% of kept quotes contain accented characters**, so without this a real quote can be rejected as fabricated. |
+| `re.sub(r"\s+", " ", …)` | The cleaner *injects* newlines before `Art. N`, `§`, `HOOFDSTUK` and `1°`. A quote spanning one of those boundaries has a newline in the source where the model wrote a space. Obligations sit at exactly these boundaries. |
+| `.strip().lower()` | Leading/trailing noise and casing carry no legal meaning. |
+
+**Failure discards the whole obligation, not just the quote.** The `continue` fires
+before `kept.append(ob)`, so `duty_bearer_kind`, `cost_category`, `io_id` and the
+reasoning all go with it. The prompt states this explicitly, which turns the rule into
+an incentive rather than a silent filter.
+
+### What the check catches — measured
+
+Run against a real accepted quote from NUMAC 2025001995:
+
+| Mutation | Result |
+|---|---|
+| exact copy | ✅ passes |
+| extra whitespace and newlines injected | ✅ passes |
+| entirely UPPERCASED | ✅ passes |
+| accents decomposed (NFD) | ✅ passes *(after the NFC fix; failed before)* |
+| paraphrased | ❌ rejected |
+| translated to English | ❌ rejected |
+| one word deleted mid-quote | ❌ rejected |
+| `...` inserted in the middle | ❌ rejected |
+
+It catches every failure mode the prompt's quote rule warns against, and tolerates only
+the reformatting the cleaner itself introduced.
+
+### What it cannot catch
+
+The check proves the span **exists in the document**. It proves nothing else:
+
+- A verbatim quote attached to the **wrong `provision`** passes.
+- A verbatim quote that is correctly copied but **wrongly classified** passes — that is
+  what layer 4 and the rule engine are for.
+- A verbatim quote lifted from the **`Aanhef`** passes. Only the prompt discourages it.
+
+It is a hallucination check, not a correctness check.
+
+### Rejection rates, and a caveat about them
+
+**169 of 1,376 obligations in the production run — 12.3%.**
+
+That figure was measured under the *previous* `_norm`, which did not apply NFC. Some
+unknown share of those 169 may have been correct quotes rejected on accent encoding
+rather than fabrications. The rejected text was also not stored at the time, so **the
+12.3% cannot be decomposed retroactively** — the evidence was discarded on the
+`continue`.
+
+Both are now fixed: `_norm` applies NFC, and the rejected text (first 200 characters,
+`repr`-escaped so newlines are visible) is carried into the `problems` message. The next
+run will be able to explain its own rejection rate. Until then, treat 12.3% as an upper
+bound on fabrication.
 
 ### Layer 4 — contradiction detection
 
