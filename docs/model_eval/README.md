@@ -23,6 +23,7 @@ assumed.
 | 6 | [SCM decision engine](06-scm-decision-engine.md) | How the AB judgement is actually made — in Python, not by the model — and how every rejection is explained. |
 | 7 | [Outputs and run history](07-outputs-and-run-history.md) | The reviewer workbook, what each sheet contains, what every run produced, and the current results. |
 | 8 | [Limitations and next steps](08-limitations-and-next-steps.md) | What is known to be wrong or incomplete, ranked by how much it affects the numbers. |
+| 9 | [The prompt, and a worked example](09-prompt-and-worked-example.md) | The full system prompt verbatim, and one real act traced end to end: source text → model JSON → validation → SCM verdict. |
 
 ---
 

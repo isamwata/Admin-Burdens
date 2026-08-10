@@ -274,4 +274,4 @@ For balance, the things that are genuinely solid:
 
 ---
 
-[← Back to index](README.md)
+**Next:** [9. The prompt, and a worked example →](09-prompt-and-worked-example.md)
