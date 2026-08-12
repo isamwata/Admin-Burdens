@@ -13,12 +13,12 @@ This is the **only** non-deterministic stage in the pipeline.
 ```mermaid
 flowchart LR
     subgraph ASKED["✅ The model IS asked for"]
-        A1["Where the duty is<br/><i>provision, verbatim quote</i>"]
-        A2["Who owes it<br/><i>duty_bearer, duty_bearer_kind</i>"]
-        A3["Who receives it<br/><i>recipient, recipient_kind</i>"]
-        A4["What kind of duty<br/><i>io_id, cost_category, action</i>"]
-        A5["When and how often<br/><i>trigger, frequency</i>"]
-        A6["Whether THIS act creates it<br/><i>is_new_here, act_relation</i>"]
+        A1["Where the duty is <br/><i>provision, verbatim quote</i>"]
+        A2["Who owes it <br/><i>duty_bearer, duty_bearer_kind</i>"]
+        A3["Who receives it <br/><i>recipient, recipient_kind</i>"]
+        A4["What kind of duty <br/><i>io_id, cost_category, action</i>"]
+        A5["When and how often <br/><i>trigger, frequency</i>"]
+        A6["Whether THIS act creates it <br/><i>is_new_here, act_relation</i>"]
     end
 
     subgraph NOT["❌ The model is NEVER asked for"]
@@ -127,10 +127,10 @@ requirement and then differentiates it across paragraphs is **one** obligation:
 
 ```mermaid
 flowchart TD
-    A["Art. 3/3 — an application dossier must be submitted<br/>§2 contents for a doctor<br/>§3 contents for a psychologist<br/>§4 contents for a speech therapist"]
+    A["Art. 3/3 — an application dossier must be submitted <br/>§2 contents for a doctor <br/>§3 contents for a psychologist <br/>§4 contents for a speech therapist"]
 
-    W["❌ WRONG — 4 obligation records<br/>provision: Art. 3/3, § 2, § 3, § 4"]
-    R["✅ RIGHT — 1 obligation record<br/>provision: <b>Art. 3/3</b><br/>quote: the span stating the core duty<br/>data_items: [dossier: doctor …,<br/>dossier: psychologist …, …]"]
+    W["❌ WRONG — 4 obligation records <br/>provision: Art. 3/3, § 2, § 3, § 4"]
+    R["✅ RIGHT — 1 obligation record <br/>provision: <b>Art. 3/3</b> <br/>quote: the span stating the core duty <br/>data_items: [dossier: doctor …, <br/>dossier: psychologist …, …]"]
 
     A --> W
     A --> R
@@ -202,9 +202,9 @@ And it fixes the **order** of decision:
 flowchart TD
     S["Decide duty_bearer_kind FIRST"]
     P{"duty_bearer_kind"}
-    PB["<b>public_body</b><br/>→ cost_category is 2.1, 2.2 or 2.3<br/><b>NEVER 1.1. No exceptions.</b>"]
-    PR["<b>private_business / private_individual</b><br/>→ 1.1 information obligation<br/>1.2 behavioural requirement<br/>1.3 cooperating with enforcement<br/>3.x paying"]
-    SP["<b>semi_public</b><br/>→ judge by whether it acts in a<br/>market capacity; say so in `reason`"]
+    PB["<b>public_body</b> <br/>→ cost_category is 2.1, 2.2 or 2.3 <br/><b>NEVER 1.1. No exceptions.</b>"]
+    PR["<b>private_business / private_individual</b> <br/>→ 1.1 information obligation <br/>1.2 behavioural requirement <br/>1.3 cooperating with enforcement <br/>3.x paying"]
+    SP["<b>semi_public</b> <br/>→ judge by whether it acts in a <br/>market capacity; say so in `reason`"]
 
     S --> P
     P --> PB
@@ -247,8 +247,16 @@ have inflated the AB count under a naïve reading.
 |---|---|---|
 | Endpoint | `https://openrouter.ai/api/v1/chat/completions` | one key, many providers, easy A/B |
 | HTTP client | `urllib` from the standard library | keeps the dependency set unchanged |
-| `DEFAULT_MODEL` | `anthropic/claude-opus-5` | 1M context, advertises `structured_outputs` |
-| `FALLBACK_MODEL` | `mistralai/mistral-medium-3-5` | ~3× cheaper; **the model all completed runs actually used** |
+| `DEFAULT_MODEL` | `anthropic/claude-opus-4.8` | 1M context, supports structured outputs. **Note the dot** — see below |
+| `FALLBACK_MODEL` | `mistralai/mistral-medium-3-5` | ~3× cheaper; **the model every completed run actually used** |
+
+> ⚠️ **Two model-string conventions coexist in this file.** OpenRouter spells
+> Anthropic versions with a **dot** (`anthropic/claude-opus-4.8`) and Mistral versions
+> with **dashes** (`mistralai/mistral-medium-3-5`). Written the other way round, each
+> is a 404. Separately, Anthropic's own API calls this model `claude-opus-4-8` — that
+> ID is for `api.anthropic.com` and is **not** interchangeable with the OpenRouter
+> slug. Verify a new slug against `https://openrouter.ai/api/v1/models` rather than
+> inferring it.
 | `temperature` | `0.0` | removes avoidable variance |
 | `seed` | `7`, suppressed for `anthropic/` | Anthropic has no `seed` parameter; OpenRouter rejects or ignores unimplemented parameters |
 | `max_tokens` | 8,000 | |
@@ -293,14 +301,14 @@ quietly shortened.
 flowchart TD
     IN["Model response — obligations[]"]
 
-    L1{"<b>1. Quote present<br/>and ≥ 10 chars?</b>"}
-    L2{"<b>2. Quote found verbatim<br/>in the source text?</b><br/><i>NFC-normalised,<br/>whitespace-insensitive,<br/>case-insensitive</i>"}
-    L3["<b>3. Vocabulary check</b><br/>duty_bearer_kind → 'unclear'<br/>io_id → 'IO-oth'<br/>cost_category → 'none'<br/>unknown AA codes stripped"]
-    L4["<b>4. Contradiction check</b><br/>only when cost_category == 1.1"]
+    L1{"<b>1. Quote present <br/>and ≥ 10 chars?</b>"}
+    L2{"<b>2. Quote found verbatim <br/>in the source text?</b> <br/><i>NFC-normalised, <br/>whitespace-insensitive, <br/>case-insensitive</i>"}
+    L3["<b>3. Vocabulary check</b> <br/>duty_bearer_kind → 'unclear' <br/>io_id → 'IO-oth' <br/>cost_category → 'none' <br/>unknown AA codes stripped"]
+    L4["<b>4. Contradiction check</b> <br/>only when cost_category == 1.1"]
 
-    DROP["<b>DELETED</b><br/>counted in n_quotes_rejected"]
+    DROP["<b>DELETED</b> <br/>counted in n_quotes_rejected"]
     COERCE["counted in n_fields_coerced"]
-    FLAG["<b>quality_flags</b> written onto the record<br/>counted in n_contradictions<br/><i>nothing is coerced</i>"]
+    FLAG["<b>quality_flags</b> written onto the record <br/>counted in n_contradictions <br/><i>nothing is coerced</i>"]
     KEEP["kept"]
 
     IN --> L1
@@ -453,12 +461,12 @@ An **append-only JSONL** file, one line per extraction attempt.
 ```mermaid
 flowchart TD
     START["run(df)"]
-    D["_done() — read the ledger,<br/>collect numacs with error == null"]
+    D["_done() — read the ledger, <br/>collect numacs with error == null"]
     T["todo = corpus − done"]
     L{"for each document"}
     E["extract_one()"]
-    A["_append() — one JSON line,<br/>written immediately"]
-    F["load_ledger() —<br/>drop_duplicates(numac, keep='last')"]
+    A["_append() — one JSON line, <br/>written immediately"]
+    F["load_ledger() — <br/>drop_duplicates(numac, keep='last')"]
 
     START --> D --> T --> L --> E --> A --> L
     L -- done --> F
@@ -562,19 +570,47 @@ corpus.
 
 ## 5.8 Model comparison
 
-| Model | Documents | Errors | Obligations kept | Verdict |
+| Model | Documents | Errors | Obligations kept | Quote-rejection rate |
 |---|---|---|---|---|
-| `mistralai/mistral-medium-3-5` | 246 | **0** | 1,207 | ✅ production |
-| `anthropic/claude-opus-5` | 246 | **230** | 85 | ❌ failed |
+| `mistralai/mistral-medium-3-5` | 246 | 0 | 1,207 | 12.3% |
+| `anthropic/claude-opus-5` | 246 | **230** | 85 (from 16 docs) | **0%** |
 
-The Opus run is preserved as `extraction_ledger_opus_partial.jsonl` and
-`ab_analysis_OPUS_FAILED_DO_NOT_USE.xlsx`. 230 of 246 documents errored; the 16 that
-completed produced 85 obligations, none of which failed the quote check.
+### The Opus run failed on billing, not on capability
 
-Note that `DEFAULT_MODEL` in the code is still `anthropic/claude-opus-5`, so
-**instantiating `ObligationExtractor()` with no `model=` argument selects the model
-that failed.** Pass the model explicitly. This is tracked in
-[chapter 8](08-limitations-and-next-steps.md).
+The abandoned Opus run is preserved as `extraction_ledger_opus_partial.jsonl` and
+`ab_analysis_OPUS_FAILED_DO_NOT_USE.xlsx`. Reading the stored `error` strings shows
+what actually happened:
+
+| Error | Documents |
+|---|---|
+| `Insufficient credits. Add more using openrouter.ai/settings/credits` | **226** |
+| `This request requires more credits, or fewer max_tokens` | 2 |
+| `JSONDecodeError: Unterminated string` — response truncated by the credit cap | 2 |
+
+**The OpenRouter account ran out of credits mid-run.** There is no schema
+incompatibility and no transport problem. The 16 documents that completed before the
+balance ran out produced 85 obligations with a **0% quote-rejection rate** — better
+than Mistral's 12.3% on the same corpus, on a sample far too small to conclude
+anything from, but enough to show the model was working.
+
+The workbook is named `..._OPUS_FAILED_DO_NOT_USE.xlsx` because 230 of its 246
+document rows carry `error` and therefore `ab = None`. That naming reflects the
+output, not the model.
+
+### The current default is Opus 4.8
+
+`DEFAULT_MODEL` is now `anthropic/claude-opus-4.8`, so
+`ObligationExtractor()` with no `model=` argument selects Opus, not Mistral. Two
+consequences:
+
+- **Cost.** A full 246-document run is roughly **$28** (~2.5M input tokens, ~0.6M
+  output, at $5/$25 per million). The same run on Mistral is ~$2. Extracting the 150
+  historical acts as well brings the total to roughly $45.
+- **The existing ledgers are Mistral's.** The extractor resumes from the ledger and
+  skips anything already recorded, so pointing Opus at
+  `extraction_ledger_mistral_run2.jsonl` would skip all 246 documents as done. Use a
+  new `ledger_path` for an Opus run — mixing two models in one ledger also destroys
+  the comparison.
 
 ---
 

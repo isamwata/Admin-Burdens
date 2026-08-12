@@ -96,23 +96,39 @@ comparison.
 
 ---
 
-## 8.4 🟠 `DEFAULT_MODEL` points at the model that failed
+## 8.4 🟠 The default model is now Opus 4.8, but the results are Mistral's
 
 ```python
-DEFAULT_MODEL = "anthropic/claude-opus-5"   # 230/246 documents errored
+DEFAULT_MODEL  = "anthropic/claude-opus-4.8"
+FALLBACK_MODEL = "mistralai/mistral-medium-3-5"
 ```
 
-`ObligationExtractor()` with no `model=` argument selects it. Every completed run used
-`mistralai/mistral-medium-3-5`, which is also `FALLBACK_MODEL`.
+**Every published figure in these docs was produced by Mistral Medium 3.5**, which is
+now the *fallback*, not the default. `ObligationExtractor()` with no `model=` argument
+selects Opus 4.8. That is intentional, but it leaves three things to know:
 
-**Fix:** swap the two constants, or make `DEFAULT_MODEL` read from an environment
-variable. Until then, always pass `model=` explicitly.
+| | |
+|---|---|
+| **Cost** | ~**$28** for a 246-document run (~2.5M in / ~0.6M out at $5/$25 per M) versus ~$2 on Mistral. Adding the 150 historical acts brings it to roughly $45. |
+| **Ledger collision** | The extractor resumes from the ledger. Pointing Opus at `extraction_ledger_mistral_run2.jsonl` skips all 246 documents as already done. **Use a new `ledger_path`** — mixing models in one ledger also destroys the comparison. |
+| **Model-string convention** | The OpenRouter slug is `anthropic/claude-opus-4.8` — a **dot**. Mistral uses dashes (`mistral-medium-3-5`). Anthropic's own API ID is `claude-opus-4-8` and is not interchangeable. Verify new slugs against `https://openrouter.ai/api/v1/models`. |
 
-The underlying Opus failure was never diagnosed — the ledger records `error` strings
-per document, and reading them would establish whether it was rate limiting, an
-account issue, or a genuine schema incompatibility. Opus 5 has a far larger context
-window than the corpus needs, so if the failure was transport-level it is worth a
-retry as a quality benchmark against the Mistral baseline.
+### The earlier Opus failure is now diagnosed — it was billing
+
+This was previously listed here as an unexplained failure. It is not one. Of the 230
+errors in `extraction_ledger_opus_partial.jsonl`, **226 are
+`Insufficient credits`** from OpenRouter, 2 are `requires more credits, or fewer
+max_tokens`, and 2 are JSON decode errors from responses the credit cap truncated.
+
+The account ran dry mid-run. There was no schema incompatibility. The 16 documents
+that completed produced 85 obligations at a **0% quote-rejection rate** — a sample far
+too small to draw conclusions from, but enough to show the model and the strict-schema
+path were both working.
+
+**So the open item is no longer "diagnose the failure" but "fund the account and
+re-run."** An Opus run against the same 246 documents would give the first real
+cross-model comparison — and, because the quote-rejection check is model-independent,
+a second opinion on the 12.3% rejection rate discussed in §8.7.
 
 ---
 
@@ -129,10 +145,10 @@ flowchart TD
     AB --> P
     AB --> Q
 
-    T1["<b>Time</b><br/>⚠️ only 17 of 47 actions have<br/>a DAV standard time"]
-    T2["<b>Tariff</b><br/>⛔ sheet 07 loaded, never applied"]
-    Q1["<b>Frequency</b><br/>✅ extracted per obligation"]
-    Q2["<b>Number of businesses</b><br/>⛔ not in the act text —<br/>needs an external source"]
+    T1["<b>Time</b> <br/>⚠️ only 17 of 47 actions have <br/>a DAV standard time"]
+    T2["<b>Tariff</b> <br/>⛔ sheet 07 loaded, never applied"]
+    Q1["<b>Frequency</b> <br/>✅ extracted per obligation"]
+    Q2["<b>Number of businesses</b> <br/>⛔ not in the act text — <br/>needs an external source"]
 
     P --> T1
     P --> T2
@@ -250,13 +266,13 @@ information per document.
 
 ```mermaid
 flowchart TD
-    A["<b>1. Fix the export filter</b><br/>§8.2 — one constant, unblocks<br/>every population claim"]
-    B["<b>2. Extract the historical strata</b><br/>§8.3 — one command, answers<br/>the question the sample exists for"]
-    C["<b>3. Trace the 32,767 truncation</b><br/>§8.1 — affects 26% of documents<br/>and skews across years"]
-    D["<b>4. Expert-annotate a sample</b><br/>§8.8 — puts an error bar on<br/>everything above"]
-    E["<b>5. Resolve semi-public bodies</b><br/>§8.6 — lookup table, reusable"]
-    F["<b>6. Close the P x Q gaps</b><br/>§8.5 — standard times, then tariffs,<br/>then target-group sizes"]
-    G["<b>7. Implement A/B/C origin</b><br/>§8.9 — turns findings into<br/>actionable policy advice"]
+    A["<b>1. Fix the export filter</b> <br/>§8.2 — one constant, unblocks <br/>every population claim"]
+    B["<b>2. Extract the historical strata</b> <br/>§8.3 — one command, answers <br/>the question the sample exists for"]
+    C["<b>3. Trace the 32,767 truncation</b> <br/>§8.1 — affects 26% of documents <br/>and skews across years"]
+    D["<b>4. Expert-annotate a sample</b> <br/>§8.8 — puts an error bar on <br/>everything above"]
+    E["<b>5. Resolve semi-public bodies</b> <br/>§8.6 — lookup table, reusable"]
+    F["<b>6. Close the P x Q gaps</b> <br/>§8.5 — standard times, then tariffs, <br/>then target-group sizes"]
+    G["<b>7. Implement A/B/C origin</b> <br/>§8.9 — turns findings into <br/>actionable policy advice"]
 
     A --> B --> C --> D --> E --> F --> G
 

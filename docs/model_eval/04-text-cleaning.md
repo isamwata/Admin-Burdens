@@ -32,19 +32,19 @@ Three things follow, and they are why this stage exists:
 
 ```mermaid
 flowchart TD
-    RAW["Raw long_text<br/><i>one line, 2k–34k chars,<br/>newlines stripped</i>"]
+    RAW["Raw long_text <br/><i>one line, 2k–34k chars, <br/>newlines stripped</i>"]
 
-    N["<b>1. Normalise, losslessly</b><br/>NFC, drop control chars,<br/>unify quotes, collapse space runs"]
-    LD["<b>1b. Detect language</b><br/>py3langid over nl / fr / de<br/>selects the LangProfile"]
-    G["<b>2. Repair glued tokens</b><br/>missing spaces after punctuation,<br/>titles welded to markers"]
-    S["<b>3. Re-inject structure</b><br/>newline before Art. N, §, HOOFDSTUK,<br/>Afdeling, and 1° enumerations"]
-    Q["<b>4. Protect quoted inserts</b><br/>steps 2–3 apply only outside<br/>quotation marks — never split<br/>amendment text"]
-    Z["<b>5. Split into zones</b><br/>preamble · enacting · signature · annex"]
-    B["<b>5b. Rebuild in Justel layout</b><br/>Titel · Inhoudstafel · Tekst ·<br/>Bijlage · Handtekening · Aanhef"]
-    T["<b>6a. Triage on title</b><br/>translation, budget, appointment,<br/>erratum, indexation, treaty"]
-    GATE["<b>6b. Quality gate</b><br/>quote balance · article count ·<br/>zone split · body length"]
-    OUT["Cleaned record → the LLM<br/><i>llm_text + disposition</i>"]
-    FLAG["Review flag travels with the record<br/><i>disposition = gated_unknown</i>"]
+    N["<b>1. Normalise, losslessly</b> <br/>NFC, drop control chars, <br/>unify quotes, collapse space runs"]
+    LD["<b>1b. Detect language</b> <br/>py3langid over nl / fr / de <br/>selects the LangProfile"]
+    G["<b>2. Repair glued tokens</b> <br/>missing spaces after punctuation, <br/>titles welded to markers"]
+    S["<b>3. Re-inject structure</b> <br/>newline before Art. N, §, HOOFDSTUK, <br/>Afdeling, and 1° enumerations"]
+    Q["<b>4. Protect quoted inserts</b> <br/>steps 2–3 apply only outside <br/>quotation marks — never split <br/>amendment text"]
+    Z["<b>5. Split into zones</b> <br/>preamble · enacting · signature · annex"]
+    B["<b>5b. Rebuild in Justel layout</b> <br/>Titel · Inhoudstafel · Tekst · <br/>Bijlage · Handtekening · Aanhef"]
+    T["<b>6a. Triage on title</b> <br/>translation, budget, appointment, <br/>erratum, indexation, treaty"]
+    GATE["<b>6b. Quality gate</b> <br/>quote balance · article count · <br/>zone split · body length"]
+    OUT["Cleaned record → the LLM <br/><i>llm_text + disposition</i>"]
+    FLAG["Review flag travels with the record <br/><i>disposition = gated_unknown</i>"]
 
     RAW --> N --> LD --> G --> S
     S -.-> Q
@@ -82,7 +82,7 @@ means adding a profile, not editing the pipeline.
 
 ```mermaid
 flowchart LR
-    T["First 2,000 chars"] --> D{"py3langid<br/>restricted to nl / fr / de"}
+    T["First 2,000 chars"] --> D{"py3langid <br/>restricted to nl / fr / de"}
     D -- nl --> NL["NL profile"]
     D -- fr --> FR["FR profile"]
     D -- de --> DE["DE profile"]
@@ -207,14 +207,14 @@ quotation marks passes through untouched.
 
 ```mermaid
 flowchart LR
-    A["segment 0 — outside quotes<br/><i>In artikel 3 van het besluit<br/>wordt vervangen door:</i>"]
-    B["segment 1 — INSIDE quotes<br/><i>Art. 3. De werkgever bezorgt<br/>jaarlijks een verslag.</i>"]
-    C["segment 2 — outside quotes<br/><i>Dit besluit treedt in werking...</i>"]
+    A["segment 0 — outside quotes <br/><i>In artikel 3 van het besluit <br/>wordt vervangen door:</i>"]
+    B["segment 1 — INSIDE quotes <br/><i>Art. 3. De werkgever bezorgt <br/>jaarlijks een verslag.</i>"]
+    C["segment 2 — outside quotes <br/><i>Dit besluit treedt in werking...</i>"]
 
     A --> B --> C
 
     A -.-> A2["✅ structure injected"]
-    B -.-> B2["🔒 untouched — this is the<br/>new content of ANOTHER act"]
+    B -.-> B2["🔒 untouched — this is the <br/>new content of ANOTHER act"]
     C -.-> C2["✅ structure injected"]
 
     style B fill:#5a3a1a,stroke:#8b5a2a,color:#ffffff
@@ -237,10 +237,10 @@ Every Belgian act has the same skeleton. The cleaner locates four zones:
 ```mermaid
 flowchart TD
     D["Document"]
-    P["<b>Preamble / Aanhef</b><br/>'FILIP, Koning der Belgen...'<br/>'Gelet op de wet van...'<br/>'Op de voordracht van...'<br/><br/><i>Recitals. Creates NOTHING.</i>"]
-    E["<b>Enacting terms / Tekst</b><br/>Art. 1, Art. 2, ...<br/><br/><i>The operative provisions.<br/>Obligations live here.</i>"]
-    S["<b>Signature / Handtekening</b><br/>'Gegeven te Brussel...'<br/>'Van Koningswege...'"]
-    A["<b>Annex / Bijlage</b><br/>forms, tables, annexed CLAs<br/><br/><i>Can contain real obligations.</i>"]
+    P["<b>Preamble / Aanhef</b> <br/>'FILIP, Koning der Belgen...' <br/>'Gelet op de wet van...' <br/>'Op de voordracht van...' <br/> <br/><i>Recitals. Creates NOTHING.</i>"]
+    E["<b>Enacting terms / Tekst</b> <br/>Art. 1, Art. 2, ... <br/> <br/><i>The operative provisions. <br/>Obligations live here.</i>"]
+    S["<b>Signature / Handtekening</b> <br/>'Gegeven te Brussel...' <br/>'Van Koningswege...'"]
+    A["<b>Annex / Bijlage</b> <br/>forms, tables, annexed CLAs <br/> <br/><i>Can contain real obligations.</i>"]
 
     D --> P --> E --> S --> A
 
@@ -372,10 +372,10 @@ These resolve into `disposition`:
 
 ```mermaid
 flowchart TD
-    A{"triage code in<br/>{translation, budget, appointment,<br/>erratum, indexation}?"}
+    A{"triage code in <br/>{translation, budget, appointment, <br/>erratum, indexation}?"}
     B{"any quality flag raised?"}
-    T["<b>triaged_no_ab</b> — 29 acts<br/><i>still sent to the model</i>"]
-    G["<b>gated_unknown</b> — 102 acts<br/><i>still sent to the model,<br/>flagged for review</i>"]
+    T["<b>triaged_no_ab</b> — 29 acts <br/><i>still sent to the model</i>"]
+    G["<b>gated_unknown</b> — 102 acts <br/><i>still sent to the model, <br/>flagged for review</i>"]
     OK["<b>to_llm</b> — 265 acts"]
 
     A -- yes --> T
@@ -435,9 +435,9 @@ non-obvious answer. `classify_entity()` tries three sources in order:
 
 ```mermaid
 flowchart TD
-    A["1. The promulgation formula<br/><i>the text BEFORE the first 'Gelet op'</i>"]
+    A["1. The promulgation formula <br/><i>the text BEFORE the first 'Gelet op'</i>"]
     B["2. The title"]
-    C["3. doc_type ∈ {wet, koninklijk besluit,<br/>ministerieel besluit, ...}"]
+    C["3. doc_type ∈ {wet, koninklijk besluit, <br/>ministerieel besluit, ...}"]
     U["Unknown"]
 
     A -- "no match" --> B

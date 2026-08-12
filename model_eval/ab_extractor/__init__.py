@@ -10,6 +10,7 @@ from .main import (
     ACT_RELATIONS,
     COST_CATEGORIES,
     DUTY_BEARER_KINDS,
+    AccountError,
     RECIPIENT_KINDS,
     RESPONSE_SCHEMA,
     ObligationExtractor,
@@ -22,7 +23,8 @@ from .main import (
 )
 
 __all__ = [
-    "ObligationExtractor", "default_caller", "scm_verdict", "obligation_is_ab",
+    "ObligationExtractor", "default_caller", "AccountError",
+    "scm_verdict", "obligation_is_ab",
     "obligations_table", "combine", "write_analysis_workbook",
     "RESPONSE_SCHEMA", "COST_CATEGORIES", "AB_COST_CATEGORY",
     "DUTY_BEARER_KINDS", "RECIPIENT_KINDS", "ACT_RELATIONS",

@@ -193,9 +193,10 @@ For each obligation return:
   keep_available     true if the duty is to RETAIN or HOLD information so it
                      can be produced, shown or sent when asked for, rather
                      than sent in of its own accord. See the rule below.
-  is_new_here        true if THIS act creates the duty; false if it merely
-                     references, amends, translates or re-denominates a duty
-                     created by an earlier act
+  is_new_here        true if THIS act creates the duty — INCLUDING when it does
+                     so by inserting or replacing an article in another act;
+                     false if it merely references, translates or re-denominates
+                     a duty that already existed. See the amending-act rule.
 
 === THE RECIPIENT RULE — INFORMATION NEED NOT BE SENT ANYWHERE ===
 
@@ -274,6 +275,77 @@ Do NOT emit a record for:
     must supply something.
 
 === END GRANULARITY RULE ===
+
+=== THE AMENDING-ACT RULE — MOST OF THESE ACTS AMEND ANOTHER ACT ===
+
+About two thirds of the documents you will see do not legislate directly. They
+edit an earlier act: inserting an article, replacing a paragraph, changing a
+word. The text they insert sits between quotation marks and will end up in a
+DIFFERENT act. Two fields depend on reading this correctly, and both are easy to
+get wrong in a way that silently discards real obligations.
+
+--- provision: ALWAYS the article of the act IN FRONT OF YOU ---
+
+The document you are reading has its own article numbers, and your quote sits
+inside one of them. Cite that one. Do NOT cite the article number of the act
+being amended, even though the quoted text will eventually live there.
+
+    Art. 4 of this act reads:
+        In hetzelfde besluit wordt een artikel 8/1 ingevoegd, luidende:
+        "Art. 8/1. De werkgever bezorgt jaarlijks een verslag aan de dienst."
+
+    provision  "Art. 4"      <- correct: the article your quote is in
+    provision  "Art. 8/1"    <- WRONG: no such article exists in this document,
+                                and a reviewer with this act open cannot find it
+
+Name the destination in `reason` instead: "Art. 4 inserts Art. 8/1 into the
+decree of 3 May 2019, requiring the employer to ...". The reviewer checking your
+work has THIS act in front of them, not the one it amends.
+
+--- is_new_here: did the duty EXIST before this act? ---
+
+Ask one question. If this act had never been published, would the duty-bearer
+have to do this? If not, this act creates the duty — whatever mechanism it used
+to do so.
+
+  is_new_here = TRUE
+    - This act inserts a new article imposing a duty that did not exist before
+      ("wordt een artikel 8/1 ingevoegd, luidende: ...").
+    - This act replaces an article and the replacement requires information the
+      old one did not: a new report, a new register, extra data items.
+    - This act extends an existing duty to a group not previously covered. Those
+      people had no such duty until now, so for them it is new.
+
+  is_new_here = FALSE
+    - This act only points at a duty created elsewhere ("overeenkomstig artikel
+      5 van het besluit van 3 mei 2019").
+    - This act changes wording, amounts, dates, cross-references or terminology
+      without changing what information must be supplied.
+    - This act repeals or narrows a duty.
+    - The duty comes from a treaty, convention or EU instrument that this act
+      approves or gives effect to. That instrument created it, not this act.
+      Still emit the obligation, with is_new_here=false, so the reviewer can see
+      what is being brought into force.
+
+"It is an amending act" is NOT by itself a reason to set is_new_here=false.
+Amendment is the ordinary way Belgian law creates new duties. An act that
+inserts a brand-new reporting requirement into an existing decree has created
+that requirement, and the burden begins when it takes effect. Marking it false
+deletes a real administrative burden from the measurement.
+
+--- act_relation is about the ACT; is_new_here is about each OBLIGATION ---
+
+These are independent. Set act_relation="amends_existing" for every case above —
+an amends_existing act can, and usually does, contain is_new_here=true
+obligations.
+
+One trap: for a treaty assent ("houdende instemming met het Verdrag ..."), the
+act_relation is approves_plan, NOT translates. `translates` means an official
+German or French translation of an act already published in another language,
+and nothing else. Mislabelling an assent law as a translation silently discards
+every obligation in it.
+
+=== END AMENDING-ACT RULE ===
 
 === THE QUOTE RULE — READ THIS TWICE ===
 
@@ -415,13 +487,19 @@ Return the JSON object.
 OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions"
 OPENROUTER_KEY_VAR = "HASSELT_OPENROUTER_API_KEY"
 
-# 1M context, and it advertises `structured_outputs`, which is what lets us pin
-# the response to RESPONSE_SCHEMA instead of hoping for clean JSON.
-DEFAULT_MODEL = "anthropic/claude-opus-5"
+# Claude Opus 4.8. 1M context — the longest act in the corpus is ~34k characters,
+# so the whole document always fits — and it supports structured outputs, which is
+# what lets us pin the response to RESPONSE_SCHEMA instead of hoping for clean JSON.
+#
+# Note the DOT. OpenRouter spells Anthropic versions with dots
+# (`claude-opus-4.8`) and Mistral versions with dashes (`mistral-medium-3-5`);
+# each is a 404 written the other way. Both conventions appear in this file.
+# Anthropic's own API calls this model `claude-opus-4-8` — that ID is for
+# api.anthropic.com and is NOT interchangeable with the OpenRouter slug.
+DEFAULT_MODEL = "anthropic/claude-opus-4.8"
 
-# Kept for comparison runs: `mistral-medium-3-5` (note dashes, not dots —
-# `mistral-medium-3.5` is a 404) is roughly 3x cheaper and was the model used
-# for the first Mistral baselines.
+# Kept for comparison runs: `mistral-medium-3-5` is roughly 3x cheaper and was
+# the model used for every baseline in data/extraction_ledger_*.jsonl.
 FALLBACK_MODEL = "mistralai/mistral-medium-3-5"
 
 # OpenRouter rejects or ignores parameters a provider does not implement.
@@ -431,6 +509,27 @@ SEEDLESS_PREFIXES = ("anthropic/",)
 # Transport failures worth retrying. 429 is rate limiting; 5xx is the upstream
 # provider, which OpenRouter surfaces verbatim.
 RETRY_STATUS = {408, 409, 429, 500, 502, 503, 504}
+
+# Failures of the ACCOUNT rather than the request: bad key, no credit, no access.
+# These are not per-document and retrying cannot fix them — see AccountError.
+ACCOUNT_STATUS = {401, 402, 403}
+
+
+class AccountError(RuntimeError):
+    """The API key or its balance is the problem, not this document.
+
+    Raised on 401/402/403 and propagated all the way out of `run()` instead of
+    being recorded as a per-document error. The distinction is not academic: a
+    previous Opus run exhausted its credit at document 16 and then ground through
+    the remaining 230 documents, spending three futile API calls and six seconds
+    of backoff on each to record 226 identical 'Insufficient credits' failures.
+    Every one of those was a wasted round trip against an account that could not
+    pay for it.
+
+    Aborting instead is safe because the ledger is append-only and resumable: fix
+    the key or top up the balance, re-run, and extraction picks up exactly where
+    it stopped.
+    """
 
 
 def _strict_schema(node: Any) -> Any:
@@ -462,7 +561,7 @@ STRICT_RESPONSE_SCHEMA = _strict_schema(RESPONSE_SCHEMA)
 
 
 def _openrouter_caller(model: str, *, api_key: str | None = None,
-                       max_tokens: int = 8000, temperature: float = 0.0,
+                       max_tokens: int = 32000, temperature: float = 0.0,
                        seed: int | None = 7, strict_schema: bool = True,
                        timeout: float = 180.0,
                        max_transport_retries: int = 4) -> Callable[[str, str], str]:
@@ -476,6 +575,17 @@ def _openrouter_caller(model: str, *, api_key: str | None = None,
     model deterministic — routing alone can change the answer between runs —
     but they remove the avoidable variance, and the ledger records what was
     actually returned.
+
+    `max_tokens` is a ceiling, not a reservation: you are billed on tokens
+    actually produced, so headroom is free. 32k is deliberate headroom rather
+    than a measured requirement. The Mistral baseline ran at 8k, and the densest
+    document in the corpus returned 26 obligations without erroring — meaning it
+    fit in 8k with nothing to spare, about 300 output tokens per obligation.
+    Nine documents come within reach of that ceiling. A model with a longer
+    `reason` style needs only a little more per record to cross it, and crossing
+    it truncates the JSON mid-object: the response fails to parse, all three
+    retries fail the same way, and the document is recorded as an error —
+    losing precisely the obligation-dense acts that matter most.
     """
     import urllib.error
     import urllib.request
@@ -540,6 +650,8 @@ def _openrouter_caller(model: str, *, api_key: str | None = None,
                     last_error = f"HTTP 400 on json_schema, retrying as json_object: {detail}"
                     continue
                 last_error = f"HTTP {exc.code}: {detail}"
+                if exc.code in ACCOUNT_STATUS:
+                    raise AccountError(last_error) from exc
                 if exc.code not in RETRY_STATUS or attempt == max_transport_retries:
                     raise RuntimeError(last_error) from exc
                 time.sleep(min(2 ** attempt, 30))
@@ -557,6 +669,10 @@ def _openrouter_caller(model: str, *, api_key: str | None = None,
                 msg = data["error"].get("message", str(data["error"]))
                 code = data["error"].get("code")
                 last_error = f"provider error {code}: {msg}"
+                # OpenRouter can report a credit failure in a 200 body as well
+                # as an HTTP status, so both paths need the same guard.
+                if code in ACCOUNT_STATUS:
+                    raise AccountError(last_error)
                 if code in RETRY_STATUS and attempt < max_transport_retries:
                     time.sleep(min(2 ** attempt, 30))
                     continue
@@ -818,6 +934,10 @@ class ObligationExtractor:
                     **stats,
                     "error": None,
                 }
+            except AccountError:
+                # Not this document's fault and not fixable by waiting. Let it
+                # out so `run` can stop instead of retrying it 246 more times.
+                raise
             except Exception as exc:
                 last_error = f"{type(exc).__name__}: {exc}"
                 if attempt < self.max_retries:
@@ -847,7 +967,17 @@ class ObligationExtractor:
               f"{len(todo)} remaining")
 
         for n, (_, row) in enumerate(todo.iterrows(), 1):
-            rec = self.extract_one(row)
+            try:
+                rec = self.extract_one(row)
+            except AccountError as exc:
+                print(f"\nABORTED at {n}/{len(todo)} ({row['numac']}): {exc}\n"
+                      f"  This is an account problem (bad key, no credit, or no "
+                      f"access to {self.model}), not a problem with the document.\n"
+                      f"  {n - 1} document(s) extracted this run are safe in "
+                      f"{self.ledger_path}.\n"
+                      f"  Fix the account and re-run: extraction resumes from the "
+                      f"ledger and reprocesses nothing.")
+                raise
             self._append(rec)
             if rec["error"]:
                 flag = "ERROR"

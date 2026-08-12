@@ -12,13 +12,13 @@ obligations**, extracted with `mistralai/mistral-medium-3-5`.
 
 ```mermaid
 flowchart TD
-    D["<b>documents</b><br/>246 rows × 33 cols<br/><i>one row per act — the verdict</i>"]
-    O["<b>obligations</b><br/>1,207 rows × 34 cols<br/><i>one row per duty — the evidence</i>"]
-    R["<b>needs_review</b><br/>80 rows × 33 cols<br/><i>subset of documents,<br/>pre-filtered</i>"]
-    IO["<b>io_reference</b><br/>19 rows<br/><i>IO type lookup</i>"]
-    AA["<b>action_reference</b><br/>47 rows<br/><i>admin action lookup</i>"]
+    D["<b>documents</b> <br/>246 rows × 33 cols <br/><i>one row per act — the verdict</i>"]
+    O["<b>obligations</b> <br/>1,207 rows × 34 cols <br/><i>one row per duty — the evidence</i>"]
+    R["<b>needs_review</b> <br/>80 rows × 33 cols <br/><i>subset of documents, <br/>pre-filtered</i>"]
+    IO["<b>io_reference</b> <br/>19 rows <br/><i>IO type lookup</i>"]
+    AA["<b>action_reference</b> <br/>47 rows <br/><i>admin action lookup</i>"]
 
-    D -->|"numac<br/>1 : many"| O
+    D -->|"numac <br/>1 : many"| O
     D -.->|"where needs_review = TRUE"| R
     O -.->|"io_id"| IO
     O -.->|"admin_actions"| AA

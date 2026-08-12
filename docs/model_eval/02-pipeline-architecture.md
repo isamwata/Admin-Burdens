@@ -4,34 +4,34 @@
 
 ```mermaid
 flowchart TD
-    DB[("Postgres<br/>law_chunks")]
+    DB[("Postgres <br/>law_chunks")]
 
     subgraph S1["STAGE 1 — Corpus export"]
-        E["export_to_excel.py<br/><i>stratified, deterministic, read-only</i>"]
+        E["export_to_excel.py <br/><i>stratified, deterministic, read-only</i>"]
     end
 
     subgraph S2["STAGE 2 — Cleaning"]
-        C["StaatsbladCleaner<br/><i>normalise, route by language,<br/>split zones, triage, gate</i>"]
+        C["StaatsbladCleaner <br/><i>normalise, route by language, <br/>split zones, triage, gate</i>"]
     end
 
     subgraph S3["STAGE 3 — Extraction  (probabilistic)"]
-        L["ObligationExtractor<br/><i>LLM returns FACTS only</i>"]
-        V["validate()<br/><i>verbatim-quote check,<br/>vocabulary coercion,<br/>contradiction detection</i>"]
+        L["ObligationExtractor <br/><i>LLM returns FACTS only</i>"]
+        V["validate() <br/><i>verbatim-quote check, <br/>vocabulary coercion, <br/>contradiction detection</i>"]
         L --> V
     end
 
     subgraph S4["STAGE 4 — Judgement  (deterministic)"]
-        R["obligation_is_ab()<br/><i>SCM 2004 Figure 1</i>"]
-        W["scm_verdict()<br/><i>document-level roll-up<br/>+ review flags</i>"]
+        R["obligation_is_ab() <br/><i>SCM 2004 Figure 1</i>"]
+        W["scm_verdict() <br/><i>document-level roll-up <br/>+ review flags</i>"]
         R --> W
     end
 
-    OUT["ab_analysis.xlsx<br/><i>documents · obligations ·<br/>needs_review · references</i>"]
+    OUT["ab_analysis.xlsx <br/><i>documents · obligations · <br/>needs_review · references</i>"]
 
     DB --> E
-    E -->|"law_chunks_temporal.parquet<br/>396 acts"| C
-    C -->|"cleaned_*.parquet<br/>+ llm_text, disposition"| L
-    V -->|"extraction_ledger.jsonl<br/>append-only, resumable"| R
+    E -->|"law_chunks_temporal.parquet <br/>396 acts"| C
+    C -->|"cleaned_*.parquet <br/>+ llm_text, disposition"| L
+    V -->|"extraction_ledger.jsonl <br/>append-only, resumable"| R
     W --> OUT
 
     style S3 fill:#3a2f4a,stroke:#6b5a85,color:#ffffff
@@ -80,14 +80,14 @@ flowchart LR
     subgraph BEFORE["Rejected approach"]
         direction TB
         D1["Document"] --> M1["LLM"] --> VD1["Verdict: AB yes/no"]
-        VD1 --> P1["Why? 'The model said so.'<br/>Not reproducible.<br/>Not fixable without retraining."]
+        VD1 --> P1["Why? 'The model said so.' <br/>Not reproducible. <br/>Not fixable without retraining."]
     end
 
     subgraph AFTER["Implemented approach"]
         direction TB
-        D2["Document"] --> M2["LLM"] --> F2["Facts:<br/>duty_bearer_kind, cost_category,<br/>recipient_kind, is_new_here, quote"]
-        F2 --> RE["Python rule engine"] --> VD2["Verdict + explicit reason<br/>+ verbatim source quote"]
-        VD2 --> P2["Why? Named rule, cited article.<br/>Reproducible.<br/>Fixable by editing 10 lines."]
+        D2["Document"] --> M2["LLM"] --> F2["Facts: <br/>duty_bearer_kind, cost_category, <br/>recipient_kind, is_new_here, quote"]
+        F2 --> RE["Python rule engine"] --> VD2["Verdict + explicit reason <br/>+ verbatim source quote"]
+        VD2 --> P2["Why? Named rule, cited article. <br/>Reproducible. <br/>Fixable by editing 10 lines."]
     end
 
     style AFTER fill:#1f4a3a,stroke:#2f7a5f,color:#ffffff
@@ -117,23 +117,23 @@ flowchart LR
 ```mermaid
 flowchart TD
     subgraph ST1["Stage 1 output — one row per act"]
-        A1["numac · pub_date_iso · url · doc_type · title<br/>long_text · word_count · prediction · certainty<br/>stratum · pub_year"]
+        A1["numac · pub_date_iso · url · doc_type · title <br/>long_text · word_count · prediction · certainty <br/>stratum · pub_year"]
     end
 
     subgraph ST2["Stage 2 output — one row per act"]
-        A2["numac · act_date · pub_date_iso · url · title · doc_type<br/><b>lang · entity · level · act_form</b><br/><b>n_articles · zone_rule · disposition</b><br/><b>llm_text</b> · preamble · enacting · annex · raw_text"]
+        A2["numac · act_date · pub_date_iso · url · title · doc_type <br/><b>lang · entity · level · act_form</b> <br/><b>n_articles · zone_rule · disposition</b> <br/><b>llm_text</b> · preamble · enacting · annex · raw_text"]
     end
 
     subgraph ST3["Stage 3 output — one JSONL line per act"]
-        A3["numac · model · text_chars · text_truncated<br/>act_relation · amended_acts<br/><b>obligations[]</b><br/>problems · n_obligations_returned · n_obligations_kept<br/>n_quotes_rejected · quote_reject_rate<br/>n_fields_coerced · n_contradictions · error"]
+        A3["numac · model · text_chars · text_truncated <br/>act_relation · amended_acts <br/><b>obligations[]</b> <br/>problems · n_obligations_returned · n_obligations_kept <br/>n_quotes_rejected · quote_reject_rate <br/>n_fields_coerced · n_contradictions · error"]
     end
 
     subgraph OB["One obligation record"]
-        A4["provision · <b>quote</b> · duty_bearer · <b>duty_bearer_kind</b><br/>recipient · <b>recipient_kind</b> · action · <b>io_id</b><br/><b>cost_category</b> · admin_actions · reason<br/>data_items · trigger · frequency<br/><b>keep_available</b> · <b>is_new_here</b> · note"]
+        A4["provision · <b>quote</b> · duty_bearer · <b>duty_bearer_kind</b> <br/>recipient · <b>recipient_kind</b> · action · <b>io_id</b> <br/><b>cost_category</b> · admin_actions · reason <br/>data_items · trigger · frequency <br/><b>keep_available</b> · <b>is_new_here</b> · note"]
     end
 
     subgraph ST4["Stage 4 output — one row per act"]
-        A5["numac · <b>ab · ab_business · ab_citizen · ab_scope</b><br/>n_obligations · n_ab_obligations<br/>n_ab_business · n_ab_citizen · n_semi_public_pending<br/>io_ids · act_relation · reason<br/><b>needs_review · review_reason</b>"]
+        A5["numac · <b>ab · ab_business · ab_citizen · ab_scope</b> <br/>n_obligations · n_ab_obligations <br/>n_ab_business · n_ab_citizen · n_semi_public_pending <br/>io_ids · act_relation · reason <br/><b>needs_review · review_reason</b>"]
     end
 
     ST1 --> ST2 --> ST3
@@ -222,14 +222,14 @@ production service at the repo root.
 ```mermaid
 flowchart LR
     subgraph PROD["Production service — repo root"]
-        SC["backend/scraper.py<br/><i>scrapes ejustice.just.fgov.be</i>"]
-        PR["backend/predictor.py<br/><i>legacy Keras/LSTM classifier</i><br/><i>model/classifier/*.pickle</i>"]
-        LS["backend/law_store.py<br/><i>chunks + embeddings</i>"]
-        API["backend/main.py<br/><i>FastAPI</i>"]
+        SC["backend/scraper.py <br/><i>scrapes ejustice.just.fgov.be</i>"]
+        PR["backend/predictor.py <br/><i>legacy Keras/LSTM classifier</i> <br/><i>model/classifier/*.pickle</i>"]
+        LS["backend/law_store.py <br/><i>chunks + embeddings</i>"]
+        API["backend/main.py <br/><i>FastAPI</i>"]
         SC --> PR --> LS --> API
     end
 
-    DB[("Postgres<br/>law_chunks")]
+    DB[("Postgres <br/>law_chunks")]
     LS --> DB
 
     subgraph EVAL["model_eval — this documentation"]

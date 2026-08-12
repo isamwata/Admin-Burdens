@@ -21,12 +21,12 @@ the same object and cannot drift apart.
 flowchart TD
     T["Taxonomie_Synthese_EN.xlsx"]
     TX["ab_taxonomy.Taxonomy.load()"]
-    IOB["io_prompt_block()<br/><i>19 IO types + definitions</i>"]
-    CB["cost_prompt_block()<br/><i>11 cost categories</i>"]
-    EN["Python enums<br/><i>DUTY_BEARER_KINDS, RECIPIENT_KINDS,<br/>FREQUENCIES, ACT_RELATIONS</i>"]
-    SP["<b>SYSTEM_PROMPT</b><br/>16,047 characters<br/>275 lines"]
-    SC["STRICT_RESPONSE_SCHEMA<br/><i>same enums, enforced at<br/>the API boundary</i>"]
-    API["OpenRouter chat/completions<br/>temperature 0"]
+    IOB["io_prompt_block() <br/><i>19 IO types + definitions</i>"]
+    CB["cost_prompt_block() <br/><i>11 cost categories</i>"]
+    EN["Python enums <br/><i>DUTY_BEARER_KINDS, RECIPIENT_KINDS, <br/>FREQUENCIES, ACT_RELATIONS</i>"]
+    SP["<b>SYSTEM_PROMPT</b> <br/>16,047 characters <br/>275 lines"]
+    SC["STRICT_RESPONSE_SCHEMA <br/><i>same enums, enforced at <br/>the API boundary</i>"]
+    API["OpenRouter chat/completions <br/>temperature 0"]
 
     T --> TX --> IOB --> SP
     TX --> CB --> SP

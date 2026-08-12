@@ -103,8 +103,8 @@ burden is a *leaf*, not the tree:
 ```mermaid
 flowchart TD
     R["Costs of regulation"]
-    F["Financial costs<br/><i>a direct obligation to transfer money</i>"]
-    C["Compliance costs<br/><i>everything else</i>"]
+    F["Financial costs <br/><i>a direct obligation to transfer money</i>"]
+    C["Compliance costs <br/><i>everything else</i>"]
     R --> F
     R --> C
 
@@ -113,8 +113,8 @@ flowchart TD
     F --> F3["administrative charges"]
     F --> F4["fines"]
 
-    C --> S["Substantive compliance costs<br/><i>complying with CONTENT obligations:<br/>filters, facilities, equipment</i>"]
-    C --> A["<b>ADMINISTRATIVE BURDENS</b><br/><i>complying with INFORMATION obligations</i>"]
+    C --> S["Substantive compliance costs <br/><i>complying with CONTENT obligations: <br/>filters, facilities, equipment</i>"]
+    C --> A["<b>ADMINISTRATIVE BURDENS</b> <br/><i>complying with INFORMATION obligations</i>"]
 
     style A fill:#1f6f8b,stroke:#0d3d4d,color:#ffffff
     style S fill:#e8e8e8,stroke:#999999,color:#000000
@@ -163,11 +163,11 @@ directly, in the function `obligation_is_ab()`.
 
 ```mermaid
 flowchart TD
-    Q1{"1. Is there an<br/>information obligation?"}
-    Q2{"2. Does it result from<br/>government-imposed regulation?"}
-    Q3{"3. Does the information obligation<br/>relate to businesses?"}
-    YES["<b>The costs of complying<br/>constitute AB</b>"]
-    NOT_BIZ["<b>AB, but not for businesses</b><br/><i>real AB — outside the business<br/>reduction programme</i>"]
+    Q1{"1. Is there an <br/>information obligation?"}
+    Q2{"2. Does it result from <br/>government-imposed regulation?"}
+    Q3{"3. Does the information obligation <br/>relate to businesses?"}
+    YES["<b>The costs of complying <br/>constitute AB</b>"]
+    NOT_BIZ["<b>AB, but not for businesses</b> <br/><i>real AB — outside the business <br/>reduction programme</i>"]
     NO1["No AB"]
     NO2["No AB"]
 
@@ -207,15 +207,15 @@ of amending acts, and counting an inherited obligation as new would double-count
 flowchart TD
     START(["One extracted obligation record"])
 
-    Q1{"cost_category == 1.1?<br/><i>is it an information obligation<br/>borne by a regulated party</i>"}
+    Q1{"cost_category == 1.1? <br/><i>is it an information obligation <br/>borne by a regulated party</i>"}
     Q2{"duty_bearer_kind"}
-    Q3{"recipient_kind != none<br/>OR keep_available == true?"}
-    Q4{"is_new_here == true<br/>AND act_relation creates something?"}
+    Q3{"recipient_kind != none <br/>OR keep_available == true?"}
+    Q4{"is_new_here == true <br/>AND act_relation creates something?"}
 
-    AB_B["<b>AB — business</b><br/>ab_scope = business"]
-    AB_C["<b>AB — citizen</b><br/>ab_scope = citizen"]
-    REV["<b>Needs review</b><br/>semi-public: AB only if it<br/>acts in a market capacity"]
-    NO["<b>Not AB</b><br/><i>reason recorded verbatim</i>"]
+    AB_B["<b>AB — business</b> <br/>ab_scope = business"]
+    AB_C["<b>AB — citizen</b> <br/>ab_scope = citizen"]
+    REV["<b>Needs review</b> <br/>semi-public: AB only if it <br/>acts in a market capacity"]
+    NO["<b>Not AB</b> <br/><i>reason recorded verbatim</i>"]
 
     START --> Q1
     Q1 -- "no: 1.2, 1.3, 2.x, 3.x" --> NO
@@ -311,13 +311,13 @@ SCM 2004 (pp19–22) decomposes a regulation as follows:
 
 ```mermaid
 flowchart LR
-    REG["Regulation A"] --> IO1["Information<br/>obligation 1"]
-    REG --> IO2["Information<br/>obligation 2"]
-    REG --> IOn["Information<br/>obligation n"]
+    REG["Regulation A"] --> IO1["Information <br/>obligation 1"]
+    REG --> IO2["Information <br/>obligation 2"]
+    REG --> IOn["Information <br/>obligation n"]
 
-    IO1 --> M1["Messages<br/><i>the required data items</i>"]
-    M1 --> AA["Administrative<br/>activities<br/><i>the work performed</i>"]
-    AA --> COST["<b>P</b>: Tariff x Time<br/><b>Q</b>: Number x Frequency"]
+    IO1 --> M1["Messages <br/><i>the required data items</i>"]
+    M1 --> AA["Administrative <br/>activities <br/><i>the work performed</i>"]
+    AA --> COST["<b>P</b>: Tariff x Time <br/><b>Q</b>: Number x Frequency"]
 
     style COST fill:#1f6f8b,stroke:#0d3d4d,color:#ffffff
 ```
@@ -425,17 +425,17 @@ determines whether a national ministry can actually reduce it.
 
 ```mermaid
 flowchart TD
-    Q1{"1. Is the information obligation<br/>solely a result of national policy?"}
-    CATC1["<b>Category C</b><br/>purely national — fully<br/>within national control"]
-    Q2{"2. Does the EU/international instrument<br/>specify HOW the obligation must be met?"}
-    CATA1["<b>Category A</b><br/>content AND method set<br/>internationally — limited influence"]
-    Q34{"3 / 4. Has the national government ADDED to<br/>or EXPANDED the international obligation?<br/><i>extra data, higher frequency, wider target group,<br/>greater accuracy</i>"}
-    SPLIT["5a. The <b>national</b> part<br/>is classified Category C"]
-    Q5B{"5b. Are the means of implementation<br/>stipulated in the international part?"}
+    Q1{"1. Is the information obligation <br/>solely a result of national policy?"}
+    CATC1["<b>Category C</b> <br/>purely national — fully <br/>within national control"]
+    Q2{"2. Does the EU/international instrument <br/>specify HOW the obligation must be met?"}
+    CATA1["<b>Category A</b> <br/>content AND method set <br/>internationally — limited influence"]
+    Q34{"3 / 4. Has the national government ADDED to <br/>or EXPANDED the international obligation? <br/><i>extra data, higher frequency, wider target group, <br/>greater accuracy</i>"}
+    SPLIT["5a. The <b>national</b> part <br/>is classified Category C"]
+    Q5B{"5b. Are the means of implementation <br/>stipulated in the international part?"}
     CATA2["<b>Category A</b>"]
     CATB1["<b>Category B</b>"]
-    Q67["6. Arises from EU directives but<br/>implementation not stipulated internationally<br/><i>either / or</i><br/>7. Imposed nationally to make EU law<br/>implementable or enforceable"]
-    CATB2["<b>Category B</b><br/>international origin,<br/>national implementation"]
+    Q67["6. Arises from EU directives but <br/>implementation not stipulated internationally <br/><i>either / or</i> <br/>7. Imposed nationally to make EU law <br/>implementable or enforceable"]
+    CATB2["<b>Category B</b> <br/>international origin, <br/>national implementation"]
 
     Q1 -- Yes --> CATC1
     Q1 -- No --> Q2

@@ -53,8 +53,8 @@ belonging to them:
 
 ```mermaid
 flowchart LR
-    W["WRONG<br/>sample 50 rows"] --> WB["~12 acts,<br/>biased toward long acts"]
-    R["RIGHT<br/>sample 50 numacs,<br/>then fetch their rows"] --> RB["exactly 50 acts,<br/>unbiased by length"]
+    W["WRONG <br/>sample 50 rows"] --> WB["~12 acts, <br/>biased toward long acts"]
+    R["RIGHT <br/>sample 50 numacs, <br/>then fetch their rows"] --> RB["exactly 50 acts, <br/>unbiased by length"]
 
     style R fill:#1f4a3a,stroke:#2f7a5f,color:#ffffff
     style RB fill:#1f4a3a,stroke:#2f7a5f,color:#ffffff
@@ -106,11 +106,11 @@ See §3.5 — this is the most consequential open issue in the export stage.
 
 ```mermaid
 flowchart TD
-    A["1. pick_documents()<br/><i>one row per act, tagged with its stratum</i>"]
-    B["2. fetch_chunks()<br/><i>paginated by id, 250 rows per batch,<br/>5 retries with backoff</i>"]
+    A["1. pick_documents() <br/><i>one row per act, tagged with its stratum</i>"]
+    B["2. fetch_chunks() <br/><i>paginated by id, 250 rows per batch, <br/>5 retries with backoff</i>"]
     C["3. merge stratum + pub_year onto the rows"]
-    D["4. normalise_dates()<br/><i>force real datetimes, drop timezones</i>"]
-    E["5. resolve_certainty()<br/><i>infer what scale the column is on</i>"]
+    D["4. normalise_dates() <br/><i>force real datetimes, drop timezones</i>"]
+    E["5. resolve_certainty() <br/><i>infer what scale the column is on</i>"]
     F["6. write parquet, then xlsx"]
     G["7. report: rows per act, rows per stratum"]
 
@@ -188,14 +188,14 @@ have `prediction = 1`, and the minimum `certainty` is 0.76.
 
 ```mermaid
 flowchart TD
-    ALL["All Staatsblad acts<br/>in the target years"]
-    F["Legacy classifier<br/>prediction = 1 AND certainty >= 0.75"]
+    ALL["All Staatsblad acts <br/>in the target years"]
+    F["Legacy classifier <br/>prediction = 1 AND certainty >= 0.75"]
     CORP["The 396-act corpus"]
     ALL --> F --> CORP
 
-    N1["Acts the classifier called<br/>NOT burden-bearing"]
+    N1["Acts the classifier called <br/>NOT burden-bearing"]
     ALL --> N1
-    N1 --> MISS["<b>Never seen by this pipeline.</b><br/>Its false negatives are invisible<br/>and uncountable."]
+    N1 --> MISS["<b>Never seen by this pipeline.</b> <br/>Its false negatives are invisible <br/>and uncountable."]
 
     style MISS fill:#4a2f2f,stroke:#8b5a5a,color:#ffffff
     style CORP fill:#1f6f8b,stroke:#0d3d4d,color:#ffffff

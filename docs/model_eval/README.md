@@ -145,7 +145,8 @@ as done, so an interrupted run is continued simply by running it again.
 | Acts with administrative burden | **113 / 246** (46%) — 102 business, 20 citizen |
 | Qualifying obligations | **550 / 1,207** (46%) |
 | Flagged for human review | **80 documents** |
-| Production model | `mistralai/mistral-medium-3-5` via OpenRouter |
+| Model behind these results | `mistralai/mistral-medium-3-5` via OpenRouter |
+| Model the code now defaults to | `anthropic/claude-opus-4.8` — a re-run costs ~$28 and needs a **new** ledger path ([§8.4](08-limitations-and-next-steps.md)) |
 
 Full numbers, run by run, in [07 — Outputs and run history](07-outputs-and-run-history.md).
 

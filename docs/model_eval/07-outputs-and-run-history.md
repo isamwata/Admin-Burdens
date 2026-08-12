@@ -9,11 +9,11 @@
 ```mermaid
 flowchart TD
     W["ab_analysis.xlsx"]
-    S1["<b>documents</b> — 246 rows<br/><i>one per act: the verdict,<br/>the counts, the flags</i>"]
-    S2["<b>obligations</b> — 1,207 rows<br/><i>one per obligation:<br/>the citable evidence</i>"]
-    S3["<b>needs_review</b> — 80 rows<br/><i>the questionable documents,<br/>pre-filtered</i>"]
-    S4["<b>io_reference</b> — 19 rows<br/><i>IO type definitions</i>"]
-    S5["<b>action_reference</b> — 47 rows<br/><i>administrative actions</i>"]
+    S1["<b>documents</b> — 246 rows <br/><i>one per act: the verdict, <br/>the counts, the flags</i>"]
+    S2["<b>obligations</b> — 1,207 rows <br/><i>one per obligation: <br/>the citable evidence</i>"]
+    S3["<b>needs_review</b> — 80 rows <br/><i>the questionable documents, <br/>pre-filtered</i>"]
+    S4["<b>io_reference</b> — 19 rows <br/><i>IO type definitions</i>"]
+    S5["<b>action_reference</b> — 47 rows <br/><i>administrative actions</i>"]
 
     W --> S1 & S2 & S3 & S4 & S5
 
@@ -53,14 +53,14 @@ The review workflow this supports:
 
 ```mermaid
 flowchart LR
-    A["Read the <b>quote</b>"] --> B{"Does it say<br/>what the row claims?"}
-    B -- no --> C["<b>Extraction error.</b><br/>Fix the prompt."]
+    A["Read the <b>quote</b>"] --> B{"Does it say <br/>what the row claims?"}
+    B -- no --> C["<b>Extraction error.</b> <br/>Fix the prompt."]
     B -- yes --> D["Read <b>model_reason</b>"]
-    D --> E{"Is the classification<br/>right?"}
-    E -- no --> F["<b>Classification error.</b><br/>Fix the prompt rule."]
+    D --> E{"Is the classification <br/>right?"}
+    E -- no --> F["<b>Classification error.</b> <br/>Fix the prompt rule."]
     E -- yes --> G["Read <b>rule_reason</b>"]
-    G --> H{"Does the SCM tree<br/>reach the right verdict?"}
-    H -- no --> I["<b>Rule error.</b><br/>Fix obligation_is_ab().<br/>Re-run stage 4 free."]
+    G --> H{"Does the SCM tree <br/>reach the right verdict?"}
+    H -- no --> I["<b>Rule error.</b> <br/>Fix obligation_is_ab(). <br/>Re-run stage 4 free."]
     H -- yes --> J["✅ Verified"]
 
     style J fill:#1f4a3a,stroke:#2f7a5f,color:#ffffff
@@ -98,7 +98,7 @@ timeline
     Scale test : 50 docs : 233 obligations : 58 contradictions surfaced
     pre_scm_fixes : 246 docs : 1,088 obligations : 134 contradictions, 100 AB docs
     run1 : 246 docs : 1,171 obligations : 4 contradictions, 110 AB docs
-    Opus attempt : 246 docs : 230 ERRORS : abandoned
+    Opus attempt : 246 docs : 230 errors : 226 were Insufficient credits : abandoned
     mistral_run2 : 246 docs : 1,207 obligations : 2 contradictions, 113 AB docs : CURRENT
 ```
 
@@ -160,10 +160,13 @@ Note that AB counts went **up**, not down, as the rules got stricter. The pre-fi
 was losing genuine obligations to contradictions and review flags; tightening the
 prompt recovered them while removing the false positives.
 
-**The Opus attempt.** 230 of 246 documents errored. The 16 that completed produced 85
-obligations, all passing the quote check — the outputs were fine, the run was not. The
-workbook is retained under the name `ab_analysis_OPUS_FAILED_DO_NOT_USE.xlsx`, with 246
-documents in `needs_review` because almost every one had `error` set.
+**The Opus attempt — a billing failure, not a model failure.** 230 of 246 documents
+errored, but **226 of those errors are `Insufficient credits`** from OpenRouter: the
+account ran dry mid-run. The 16 documents that completed produced 85 obligations, all
+passing the quote check. The outputs were fine; the funding was not. The workbook is
+retained as `ab_analysis_OPUS_FAILED_DO_NOT_USE.xlsx`, with 246 rows in `needs_review`
+because almost every one carries `error`. Full breakdown in
+[chapter 5 §5.8](05-llm-extraction.md#58-model-comparison).
 
 ---
 
@@ -176,7 +179,7 @@ documents in `needs_review` because almost every one had `error` set.
 | `extraction_ledger_mistral_run2.jsonl` | ✅ **current** | the production run |
 | `extraction_ledger_run1.jsonl` | ✅ | previous run, for comparison |
 | `extraction_ledger_pre_scm_fixes.jsonl` | ✅ | the before-picture of the prompt fix |
-| `extraction_ledger_opus_partial.jsonl` | ⚠️ | evidence of the Opus failure only |
+| `extraction_ledger_opus_partial.jsonl` | ⚠️ | 226/230 errors are Insufficient credits — evidence of the billing failure |
 | `test_*_ledger*.jsonl` | ✅ | the A/B evidence; small |
 
 ### Workbooks — `model_eval/data/*.xlsx`
@@ -219,12 +222,12 @@ From `extraction_ledger_mistral_run2` — **246 acts published in 2025 and 2026*
 
 ```mermaid
 flowchart LR
-    A["396 acts exported"] --> B["246 extracted<br/><i>2025–2026</i>"]
-    A --> C["150 not yet extracted<br/><i>1999 / 2005 / 2010</i>"]
+    A["396 acts exported"] --> B["246 extracted <br/><i>2025–2026</i>"]
+    A --> C["150 not yet extracted <br/><i>1999 / 2005 / 2010</i>"]
     B --> D["1,376 obligations returned"]
-    D --> E["1,207 kept<br/><i>169 failed the quote check</i>"]
-    E --> F["<b>550 qualify as AB</b><br/>518 business · 32 citizen"]
-    F --> G["<b>113 of 246 acts<br/>impose AB</b> (46%)"]
+    D --> E["1,207 kept <br/><i>169 failed the quote check</i>"]
+    E --> F["<b>550 qualify as AB</b> <br/>518 business · 32 citizen"]
+    F --> G["<b>113 of 246 acts <br/>impose AB</b> (46%)"]
 
     style C fill:#5a3a1a,stroke:#8b5a2a,color:#ffffff
     style G fill:#1f6f8b,stroke:#0d3d4d,color:#ffffff

@@ -132,10 +132,10 @@ One row per document, aggregating its obligations:
 flowchart TD
     R["One ledger record"]
     ERR{"error set?"}
-    FAIL["<b>ab = None</b> (never False)<br/>needs_review = True<br/>review_reason = 'extraction failed: …'<br/><i>every column the success branch<br/>emits is present, with zeros</i>"]
-    OBS["Apply obligation_is_ab()<br/>to each obligation"]
-    COUNT["n_ab_business · n_ab_citizen<br/>n_semi_public_pending<br/>io_ids of qualifying obligations"]
-    VERD["ab = any qualified<br/>ab_business · ab_citizen<br/>ab_scope ∈ {business, citizen,<br/>business+citizen, ''}"]
+    FAIL["<b>ab = None</b> (never False) <br/>needs_review = True <br/>review_reason = 'extraction failed: …' <br/><i>every column the success branch <br/>emits is present, with zeros</i>"]
+    OBS["Apply obligation_is_ab() <br/>to each obligation"]
+    COUNT["n_ab_business · n_ab_citizen <br/>n_semi_public_pending <br/>io_ids of qualifying obligations"]
+    VERD["ab = any qualified <br/>ab_business · ab_citizen <br/>ab_scope ∈ {business, citizen, <br/>business+citizen, ''}"]
     REVIEW["Five independent review triggers"]
 
     R --> ERR
@@ -221,11 +221,11 @@ extracted facts, and the taxonomy labels.
 
 ```mermaid
 flowchart LR
-    C["Cleaned corpus<br/><i>title, entity, act_form,<br/>act_date, pub_date_iso, url</i>"]
-    L["Ledger obligations<br/><i>provision, quote, all SCM fields</i>"]
-    T["Taxonomy<br/><i>io_name, io_cluster,<br/>cost_category_name,<br/>action names, standard minutes</i>"]
-    R["obligation_is_ab()<br/><i>counts_as_ab, ab_scope, rule_reason</i>"]
-    OUT["One row per obligation<br/>~35 columns"]
+    C["Cleaned corpus <br/><i>title, entity, act_form, <br/>act_date, pub_date_iso, url</i>"]
+    L["Ledger obligations <br/><i>provision, quote, all SCM fields</i>"]
+    T["Taxonomy <br/><i>io_name, io_cluster, <br/>cost_category_name, <br/>action names, standard minutes</i>"]
+    R["obligation_is_ab() <br/><i>counts_as_ab, ab_scope, rule_reason</i>"]
+    OUT["One row per obligation <br/>~35 columns"]
 
     C --> OUT
     L --> OUT
