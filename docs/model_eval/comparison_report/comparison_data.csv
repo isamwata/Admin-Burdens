@@ -1,0 +1,247 @@
+numac,confirmed,ab_business,ab_citizen,n_ab_obligations,confirmed_mistral,act_form,entity,level,prediction,certainty,pub_date_iso,pub_year,band,act_label
+2024206098,False,False,False,0,False,koninklijk_besluit,Federal,federal,1,1.0,2025-01-20,2025,exactly 1.00,Koninklijk besluit
+2025000841,True,True,False,8,True,koninklijk_besluit,Federal,federal,1,1.0,2025-01-31,2025,exactly 1.00,Koninklijk besluit
+2025000766,True,True,False,4,True,koninklijk_besluit,Federal,federal,1,1.0,2025-01-28,2025,exactly 1.00,Koninklijk besluit
+2025000028,True,False,True,5,False,koninklijk_besluit,Federal,federal,1,1.0,2025-01-20,2025,exactly 1.00,Koninklijk besluit
+2024011711,True,True,False,5,True,koninklijk_besluit,Federal,federal,1,1.0,2025-01-22,2025,exactly 1.00,Koninklijk besluit
+2024206061,False,False,False,0,False,cao,Federal,federal,1,1.0,2025-01-08,2025,exactly 1.00,Collective labour agreement
+2024205900,True,True,False,2,True,cao,Federal,federal,1,0.9800000190734863,2025-01-03,2025,0.95 to 1.00,Collective labour agreement
+2024011774,True,True,False,4,True,koninklijk_besluit,Federal,federal,1,1.0,2025-01-22,2025,exactly 1.00,Koninklijk besluit
+2024205647,False,False,False,0,False,cao,Federal,federal,1,0.8999999761581421,2025-01-06,2025,0.85 to 0.95,Collective labour agreement
+2025000521,True,True,True,4,True,ministerieel_besluit,Federal,federal,1,1.0,2025-01-20,2025,exactly 1.00,Ministerieel besluit
+2024205643,True,True,True,11,True,cao,Federal,federal,1,1.0,2025-01-06,2025,exactly 1.00,Collective labour agreement
+2024011943,True,False,True,7,True,ministerieel_besluit,Federal,federal,1,1.0,2025-01-15,2025,exactly 1.00,Ministerieel besluit
+2025000680,True,True,True,8,True,besluit,Flanders,region,1,0.7599999904632568,2025-01-29,2025,0.75 to 0.85,Besluit
+2025000705,False,False,False,0,False,besluit,Flanders,region,1,0.8999999761581421,2025-01-29,2025,0.85 to 0.95,Besluit
+2025000127,True,True,False,5,True,besluit,Flanders,region,1,1.0,2025-01-13,2025,exactly 1.00,Besluit
+2025000229,True,True,False,1,True,wet,Federal,federal,1,1.0,2025-01-16,2025,exactly 1.00,Wet
+2024011864,True,False,True,4,True,besluit,GGC (Brussels),commission,1,1.0,2025-01-17,2025,exactly 1.00,Besluit
+2025000096,True,True,False,8,True,wet,Federal,federal,1,1.0,2025-01-14,2025,exactly 1.00,Wet
+2025000025,True,True,False,1,True,decreet,Flanders,region,1,0.9800000190734863,2025-01-10,2025,0.95 to 1.00,Decreet
+2025001782,True,True,False,2,True,koninklijk_besluit,Federal,federal,1,1.0,2025-02-28,2025,exactly 1.00,Koninklijk besluit
+2025001004,True,False,True,1,True,koninklijk_besluit,Federal,federal,1,1.0,2025-02-18,2025,exactly 1.00,Koninklijk besluit
+2025001089,True,True,False,4,False,koninklijk_besluit,Federal,federal,1,1.0,2025-02-10,2025,exactly 1.00,Koninklijk besluit
+2025001648,True,True,False,9,True,koninklijk_besluit,Federal,federal,1,1.0,2025-02-24,2025,exactly 1.00,Koninklijk besluit
+2025001136,False,False,False,0,False,koninklijk_besluit,Federal,federal,1,0.8600000143051147,2025-02-11,2025,0.85 to 0.95,Koninklijk besluit
+2025001493,False,False,False,0,False,wet,Federal,federal,1,0.7799999713897705,2025-02-21,2025,0.75 to 0.85,Wet
+2024010433,True,True,False,13,True,besluit,Brussels,region,1,1.0,2025-02-13,2025,exactly 1.00,Besluit
+2025000937,False,False,False,0,False,wet,Federal,federal,1,1.0,2025-02-17,2025,exactly 1.00,Wet
+2025001579,True,True,False,7,True,ordonnantie,Brussels,region,1,1.0,2025-02-18,2025,exactly 1.00,Ordonnantie
+2025002457,True,True,False,3,True,koninklijk_besluit,Federal,federal,1,1.0,2025-03-24,2025,exactly 1.00,Koninklijk besluit
+2025002287,True,True,False,4,True,koninklijk_besluit,Federal,federal,1,1.0,2025-03-25,2025,exactly 1.00,Koninklijk besluit
+2025002019,True,True,False,1,True,koninklijk_besluit,Federal,federal,1,1.0,2025-03-10,2025,exactly 1.00,Koninklijk besluit
+2025002262,False,False,False,0,True,ministerieel_besluit,Wallonia,region,1,1.0,2025-03-20,2025,exactly 1.00,Ministerieel besluit
+2025001995,False,False,False,0,True,ministerieel_besluit,Wallonia,region,1,1.0,2025-03-12,2025,exactly 1.00,Ministerieel besluit
+2024206034,True,False,True,7,True,besluit,German-speaking Community,community,1,1.0,2025-03-18,2025,exactly 1.00,Besluit
+2025001951,False,False,False,0,False,wet,Federal,federal,1,0.7599999904632568,2025-03-11,2025,0.75 to 0.85,Wet
+2025200671,False,False,False,0,False,decreet,German-speaking Community,community,1,0.940000057220459,2025-03-05,2025,0.85 to 0.95,Decreet
+2025002227,False,False,False,0,False,decreet,Flanders,region,1,1.0,2025-03-19,2025,exactly 1.00,Decreet
+2025002893,True,True,False,1,True,koninklijk_besluit,Federal,federal,1,1.0,2025-04-11,2025,exactly 1.00,Koninklijk besluit
+2025001727,True,True,False,3,True,koninklijk_besluit,Federal,federal,1,1.0,2025-04-08,2025,exactly 1.00,Koninklijk besluit
+2025001353,False,False,False,0,True,koninklijk_besluit,Federal,federal,1,1.0,2025-04-02,2025,exactly 1.00,Koninklijk besluit
+2025002879,True,True,False,4,True,ministerieel_besluit,Federal,federal,1,1.0,2025-04-15,2025,exactly 1.00,Ministerieel besluit
+2025003091,False,False,False,0,True,besluit,Flanders,region,1,0.8799999952316284,2025-04-24,2025,0.85 to 0.95,Besluit
+2025001305,False,False,False,0,True,wet,Federal,federal,1,1.0,2025-04-28,2025,exactly 1.00,Wet
+2024206139,True,False,True,4,True,decreet,German-speaking Community,community,1,0.8200000524520874,2025-04-17,2025,0.75 to 0.85,Decreet
+2025003909,False,False,False,0,False,koninklijk_besluit,Federal,federal,1,1.0,2025-05-28,2025,exactly 1.00,Koninklijk besluit
+2025201182,False,False,False,0,False,cao,Federal,federal,1,0.8799999952316284,2025-05-20,2025,0.85 to 0.95,Collective labour agreement
+2025003802,False,False,False,0,True,koninklijk_besluit,Federal,federal,1,0.9800000190734863,2025-05-21,2025,0.95 to 1.00,Koninklijk besluit
+2025200960,True,True,False,1,False,cao,Federal,federal,1,0.9800000190734863,2025-05-15,2025,0.95 to 1.00,Collective labour agreement
+2025004001,True,True,False,9,True,besluit,Flanders,region,1,1.0,2025-05-23,2025,exactly 1.00,Besluit
+2025003614,True,True,False,12,False,besluit,Flanders,region,1,1.0,2025-05-15,2025,exactly 1.00,Besluit
+2025002667,False,False,False,0,False,wet,Federal,federal,1,1.0,2025-05-20,2025,exactly 1.00,Wet
+2025003498,True,True,False,6,True,decreet,French Community,community,1,1.0,2025-05-08,2025,exactly 1.00,Decreet
+2025004058,True,True,False,1,True,decreet,Flanders,region,1,0.8999999761581421,2025-05-28,2025,0.85 to 0.95,Decreet
+2025003404,True,True,False,8,True,decreet,Wallonia,region,1,1.0,2025-05-02,2025,exactly 1.00,Decreet
+2025201369,False,False,False,0,True,decreet,Wallonia,region,1,0.9600000381469727,2025-05-07,2025,0.95 to 1.00,Decreet
+2025003535,True,True,False,3,True,koninklijk_besluit,Federal,federal,1,1.0,2025-06-06,2025,exactly 1.00,Koninklijk besluit
+2025004534,False,False,False,0,True,koninklijk_besluit,Federal,federal,1,0.9600000381469727,2025-06-27,2025,0.95 to 1.00,Koninklijk besluit
+2025004042,False,False,False,0,False,koninklijk_besluit,Federal,federal,1,0.8999999761581421,2025-06-03,2025,0.85 to 0.95,Koninklijk besluit
+2025004535,False,False,False,0,True,koninklijk_besluit,Federal,federal,1,0.9800000190734863,2025-06-27,2025,0.95 to 1.00,Koninklijk besluit
+2025004458,True,False,True,2,True,besluit,Flanders,region,1,0.7799999713897705,2025-06-18,2025,0.75 to 0.85,Besluit
+2025004235,True,True,False,6,True,besluit,Wallonia,region,1,1.0,2025-06-12,2025,exactly 1.00,Besluit
+2025004134,True,True,True,7,True,besluit,French Community,community,1,1.0,2025-06-03,2025,exactly 1.00,Besluit
+2025004777,False,False,False,0,True,wet,Federal,federal,1,1.0,2025-06-27,2025,exactly 1.00,Wet
+2025004241,True,True,False,1,True,reglement,Unknown,unknown,1,0.7799999713897705,2025-06-04,2025,0.75 to 0.85,Reglement
+2025005576,False,False,False,0,False,koninklijk_besluit,Federal,federal,1,0.8799999952316284,2025-07-25,2025,0.85 to 0.95,Koninklijk besluit
+2025005169,True,True,False,1,True,koninklijk_besluit,Federal,federal,1,1.0,2025-07-14,2025,exactly 1.00,Koninklijk besluit
+2025004756,True,True,True,5,True,koninklijk_besluit,Federal,federal,1,0.9600000381469727,2025-07-22,2025,0.95 to 1.00,Koninklijk besluit
+2025005269,False,False,False,0,False,koninklijk_besluit,Federal,federal,1,0.9800000190734863,2025-07-24,2025,0.95 to 1.00,Koninklijk besluit
+2025004947,True,True,False,1,False,koninklijk_besluit,Federal,federal,1,1.0,2025-07-08,2025,exactly 1.00,Koninklijk besluit
+2025005075,False,False,False,0,False,koninklijk_besluit,Federal,federal,1,1.0,2025-07-14,2025,exactly 1.00,Koninklijk besluit
+2025004367,False,False,False,0,False,ministerieel_besluit,Federal,federal,1,1.0,2025-07-01,2025,exactly 1.00,Ministerieel besluit
+2025004996,True,True,False,5,True,besluit,Flanders,region,1,1.0,2025-07-04,2025,exactly 1.00,Besluit
+2025004954,False,False,False,0,False,besluit,Flanders,region,1,1.0,2025-07-07,2025,exactly 1.00,Besluit
+2025004839,False,False,False,0,True,besluit,Flanders,region,1,1.0,2025-07-02,2025,exactly 1.00,Besluit
+2025005435,True,True,True,3,True,besluit,Flanders,region,1,0.9199999570846558,2025-07-28,2025,0.85 to 0.95,Besluit
+2025005511,False,False,False,0,False,wet,Federal,federal,1,0.8999999761581421,2025-07-23,2025,0.85 to 0.95,Wet
+2025004515,True,True,False,9,True,wet,Federal,federal,1,1.0,2025-07-02,2025,exactly 1.00,Wet
+2025005089,True,True,True,8,True,wet,Federal,federal,1,0.940000057220459,2025-07-11,2025,0.85 to 0.95,Wet
+2022032062,False,False,False,0,False,wet,Federal,federal,1,1.0,2025-07-22,2025,exactly 1.00,Wet
+2025005585,True,True,False,4,True,decreet,Wallonia,region,1,1.0,2025-07-28,2025,exactly 1.00,Decreet
+2025005434,False,False,False,0,False,decreet,Flanders,region,1,1.0,2025-07-24,2025,exactly 1.00,Decreet
+2025005578,True,True,False,3,True,programmawet,Federal,federal,1,1.0,2025-07-29,2025,exactly 1.00,Programmawet
+2025005884,False,False,False,0,False,koninklijk_besluit,Federal,federal,1,0.9600000381469727,2025-08-04,2025,0.95 to 1.00,Koninklijk besluit
+2025004761,False,False,False,0,True,koninklijk_besluit,Federal,federal,1,0.7599999904632568,2025-08-04,2025,0.75 to 0.85,Koninklijk besluit
+2025005982,False,False,False,0,True,koninklijk_besluit,Federal,federal,1,1.0,2025-08-22,2025,exactly 1.00,Koninklijk besluit
+2025005750,False,False,False,0,False,koninklijk_besluit,Federal,federal,1,0.7599999904632568,2025-08-05,2025,0.75 to 0.85,Koninklijk besluit
+2025006150,False,False,False,0,False,ministerieel_besluit,Federal,federal,1,1.0,2025-08-18,2025,exactly 1.00,Ministerieel besluit
+2025006093,True,True,False,2,True,ministerieel_besluit,Wallonia,region,1,0.9600000381469727,2025-08-18,2025,0.95 to 1.00,Ministerieel besluit
+2025005704,False,False,False,0,False,besluit,Flanders,region,1,1.0,2025-08-07,2025,exactly 1.00,Besluit
+2025005990,True,False,True,5,True,wet,Federal,federal,1,1.0,2025-08-08,2025,exactly 1.00,Wet
+2025006320,True,True,False,1,True,decreet,Flanders,region,1,1.0,2025-08-26,2025,exactly 1.00,Decreet
+2025006149,True,True,False,5,True,decreet,Flanders,region,1,1.0,2025-08-18,2025,exactly 1.00,Decreet
+2025202623,True,False,True,1,False,koninklijk_besluit,Federal,federal,1,0.9800000190734863,2025-09-15,2025,0.95 to 1.00,Koninklijk besluit
+2025202234,True,True,False,4,False,cao,Federal,federal,1,0.940000057220459,2025-09-17,2025,0.85 to 0.95,Collective labour agreement
+2025202290,False,False,False,0,False,cao,Federal,federal,1,0.940000057220459,2025-09-17,2025,0.85 to 0.95,Collective labour agreement
+2025007131,False,False,False,0,False,besluit,Wallonia,region,1,0.9199999570846558,2025-09-30,2025,0.85 to 0.95,Besluit
+2025006765,False,False,False,0,False,besluit,Flanders,region,1,0.8200000524520874,2025-09-24,2025,0.75 to 0.85,Besluit
+2025006535,True,False,True,1,True,besluit,Flanders,region,1,1.0,2025-09-16,2025,exactly 1.00,Besluit
+2025006781,False,False,False,0,True,besluit,Flanders,region,1,0.940000057220459,2025-09-24,2025,0.85 to 0.95,Besluit
+2025006990,False,False,False,0,False,besluit,Flanders,region,1,0.9800000190734863,2025-09-26,2025,0.95 to 1.00,Besluit
+2025006907,False,False,False,0,True,besluit,Wallonia,region,1,0.9800000190734863,2025-09-22,2025,0.95 to 1.00,Besluit
+2025005648,True,True,False,4,True,wet,Federal,federal,1,0.9800000190734863,2025-09-12,2025,0.95 to 1.00,Wet
+2025006207,False,False,False,0,False,wet,Federal,federal,1,0.8600000143051147,2025-09-01,2025,0.85 to 0.95,Wet
+2025006223,False,False,False,0,False,wet,Federal,federal,1,0.7999999523162842,2025-09-05,2025,0.75 to 0.85,Wet
+2025006565,False,False,False,0,False,wet,Federal,federal,1,0.8799999952316284,2025-09-19,2025,0.85 to 0.95,Wet
+2025006552,False,False,False,0,False,wet,Federal,federal,1,0.8999999761581421,2025-09-19,2025,0.85 to 0.95,Wet
+2025006567,False,False,False,0,False,wet,Federal,federal,1,0.8200000524520874,2025-09-19,2025,0.75 to 0.85,Wet
+2022020852,False,False,False,0,False,wet,Federal,federal,1,1.0,2025-09-01,2025,exactly 1.00,Wet
+2025203087,False,False,False,0,False,koninklijk_besluit,Federal,federal,1,1.0,2025-10-27,2025,exactly 1.00,Koninklijk besluit
+2025007829,False,False,False,0,False,koninklijk_besluit,Federal,federal,1,0.9600000381469727,2025-10-27,2025,0.95 to 1.00,Koninklijk besluit
+2025008225,True,True,False,1,True,koninklijk_besluit,Federal,federal,1,1.0,2025-10-31,2025,exactly 1.00,Koninklijk besluit
+2025007676,False,False,False,0,False,koninklijk_besluit,Federal,federal,1,0.9800000190734863,2025-10-29,2025,0.95 to 1.00,Koninklijk besluit
+2025007353,False,False,False,0,True,koninklijk_besluit,Federal,federal,1,1.0,2025-10-07,2025,exactly 1.00,Koninklijk besluit
+2025006815,True,True,False,2,True,koninklijk_besluit,Federal,federal,1,1.0,2025-10-07,2025,exactly 1.00,Koninklijk besluit
+2025007662,False,False,False,0,False,ministerieel_besluit,Brussels,region,1,0.9199999570846558,2025-10-15,2025,0.85 to 0.95,Ministerieel besluit
+2025007483,False,False,False,0,False,ministerieel_besluit,Federal,federal,1,0.9800000190734863,2025-10-08,2025,0.95 to 1.00,Ministerieel besluit
+2025007482,False,False,False,0,False,ministerieel_besluit,Federal,federal,1,0.7999999523162842,2025-10-08,2025,0.75 to 0.85,Ministerieel besluit
+2025007479,False,False,False,0,False,ministerieel_besluit,Federal,federal,1,0.940000057220459,2025-10-08,2025,0.85 to 0.95,Ministerieel besluit
+2025007481,False,False,False,0,False,ministerieel_besluit,Federal,federal,1,0.8799999952316284,2025-10-08,2025,0.85 to 0.95,Ministerieel besluit
+2025008007,False,False,False,0,False,besluit,Flanders,region,1,0.8999999761581421,2025-10-28,2025,0.85 to 0.95,Besluit
+2025007623,True,False,True,1,True,besluit,Wallonia,region,1,1.0,2025-10-16,2025,exactly 1.00,Besluit
+2025007624,True,False,True,1,True,besluit,Wallonia,region,1,1.0,2025-10-16,2025,exactly 1.00,Besluit
+2025007423,False,False,False,0,True,besluit,Flanders,region,1,1.0,2025-10-08,2025,exactly 1.00,Besluit
+2025007657,True,False,True,5,True,besluit,Flanders,region,1,1.0,2025-10-17,2025,exactly 1.00,Besluit
+2025007416,True,True,False,3,True,wet,Federal,federal,1,1.0,2025-10-06,2025,exactly 1.00,Wet
+2025007947,True,True,True,4,True,besluit,Flanders,region,1,1.0,2025-10-24,2025,exactly 1.00,Besluit
+2025007638,False,False,False,0,False,wet,Federal,federal,1,0.7599999904632568,2025-10-23,2025,0.75 to 0.85,Wet
+2019011406,False,False,False,0,False,wet,Federal,federal,1,1.0,2025-10-16,2025,exactly 1.00,Wet
+2025008833,True,True,False,5,True,koninklijk_besluit,Federal,federal,1,1.0,2025-11-24,2025,exactly 1.00,Koninklijk besluit
+2025008677,False,False,False,0,False,koninklijk_besluit,Federal,federal,1,0.8200000524520874,2025-11-19,2025,0.75 to 0.85,Koninklijk besluit
+2025008782,False,False,False,0,False,koninklijk_besluit,Federal,federal,1,1.0,2025-11-26,2025,exactly 1.00,Koninklijk besluit
+2025008459,False,False,False,0,False,koninklijk_besluit,Federal,federal,1,1.0,2025-11-13,2025,exactly 1.00,Koninklijk besluit
+2025008292,False,False,False,0,False,koninklijk_besluit,Federal,federal,1,0.940000057220459,2025-11-05,2025,0.85 to 0.95,Koninklijk besluit
+2025008698,True,False,True,3,True,besluit,Flanders,region,1,1.0,2025-11-21,2025,exactly 1.00,Besluit
+2025008893,False,False,False,0,True,besluit,Flanders,region,1,0.8600000143051147,2025-11-27,2025,0.85 to 0.95,Besluit
+2025008666,False,False,False,0,True,wet,Federal,federal,1,1.0,2025-11-28,2025,exactly 1.00,Wet
+2025008755,False,False,False,0,False,wet,Federal,federal,1,1.0,2025-11-24,2025,exactly 1.00,Wet
+2025008102,True,True,False,1,True,ordonnantie,Brussels,region,1,1.0,2025-11-05,2025,exactly 1.00,Ordonnantie
+2025009511,False,False,False,0,False,koninklijk_besluit,Federal,federal,1,0.8999999761581421,2025-12-30,2025,0.85 to 0.95,Koninklijk besluit
+2025009889,True,True,False,1,True,koninklijk_besluit,Federal,federal,1,1.0,2025-12-31,2025,exactly 1.00,Koninklijk besluit
+2025009888,False,False,False,0,False,koninklijk_besluit,Federal,federal,1,1.0,2025-12-31,2025,exactly 1.00,Koninklijk besluit
+2025009822,True,True,False,6,True,koninklijk_besluit,Federal,federal,1,1.0,2025-12-30,2025,exactly 1.00,Koninklijk besluit
+2025009268,True,True,False,1,True,koninklijk_besluit,Federal,federal,1,0.8200000524520874,2025-12-12,2025,0.75 to 0.85,Koninklijk besluit
+2025009711,True,True,False,1,True,koninklijk_besluit,Federal,federal,1,1.0,2025-12-24,2025,exactly 1.00,Koninklijk besluit
+2025009543,False,False,False,0,False,koninklijk_besluit,Federal,federal,1,0.9800000190734863,2025-12-24,2025,0.95 to 1.00,Koninklijk besluit
+2025009368,False,False,False,0,False,koninklijk_besluit,Federal,federal,1,1.0,2025-12-15,2025,exactly 1.00,Koninklijk besluit
+2025009063,False,False,False,0,False,koninklijk_besluit,Federal,federal,1,0.9600000381469727,2025-12-01,2025,0.95 to 1.00,Koninklijk besluit
+2025009136,False,False,False,0,False,koninklijk_besluit,Federal,federal,1,0.8600000143051147,2025-12-03,2025,0.85 to 0.95,Koninklijk besluit
+2025008836,False,False,False,0,False,koninklijk_besluit,Federal,federal,1,0.8999999761581421,2025-12-01,2025,0.85 to 0.95,Koninklijk besluit
+2025009185,True,True,False,4,True,koninklijk_besluit,Federal,federal,1,1.0,2025-12-08,2025,exactly 1.00,Koninklijk besluit
+2025009417,False,False,False,0,False,koninklijk_besluit,Federal,federal,1,0.8400000333786011,2025-12-15,2025,0.75 to 0.85,Koninklijk besluit
+2025007532,True,True,False,10,True,koninklijk_besluit,Federal,federal,1,1.0,2025-12-01,2025,exactly 1.00,Koninklijk besluit
+2025009664,False,False,False,0,True,besluit,Flanders,region,1,0.8600000143051147,2025-12-24,2025,0.85 to 0.95,Besluit
+2025009778,False,False,False,0,True,besluit,Flanders,region,1,0.9800000190734863,2025-12-29,2025,0.95 to 1.00,Besluit
+2025009546,False,False,False,0,True,besluit,Flanders,region,1,0.9600000381469727,2025-12-18,2025,0.95 to 1.00,Besluit
+2025009361,False,False,False,0,False,besluit,Flanders,region,1,1.0,2025-12-12,2025,exactly 1.00,Besluit
+2025009405,False,False,False,0,True,besluit,Flanders,region,1,0.8999999761581421,2025-12-16,2025,0.85 to 0.95,Besluit
+2025009229,False,False,False,0,False,besluit,Flanders,region,1,0.9600000381469727,2025-12-10,2025,0.95 to 1.00,Besluit
+2025009522,True,True,False,6,True,besluit,Flanders,region,1,0.9800000190734863,2025-12-19,2025,0.95 to 1.00,Besluit
+2025008896,True,True,False,3,True,besluit,Flanders,region,1,0.9600000381469727,2025-12-02,2025,0.95 to 1.00,Besluit
+2025009859,False,False,False,0,True,wet,Federal,federal,1,1.0,2025-12-31,2025,exactly 1.00,Wet
+2025009858,True,True,False,2,True,wet,Federal,federal,1,0.940000057220459,2025-12-30,2025,0.85 to 0.95,Wet
+2025009870,True,False,True,2,True,wet,Federal,federal,1,1.0,2025-12-30,2025,exactly 1.00,Wet
+2025009871,True,True,False,1,True,wet,Federal,federal,1,1.0,2025-12-31,2025,exactly 1.00,Wet
+2025009647,False,False,False,0,False,wet,Federal,federal,1,1.0,2025-12-30,2025,exactly 1.00,Wet
+2025009586,True,True,False,4,False,wet,Federal,federal,1,1.0,2025-12-24,2025,exactly 1.00,Wet
+2025009846,False,False,False,0,True,decreet,Flanders,region,1,0.940000057220459,2025-12-30,2025,0.85 to 0.95,Decreet
+2025009791,False,False,False,0,True,decreet,Flanders,region,1,0.9800000190734863,2025-12-30,2025,0.95 to 1.00,Decreet
+2026000433,True,False,True,5,True,koninklijk_besluit,Federal,federal,1,1.0,2026-01-21,2026,exactly 1.00,Koninklijk besluit
+2026200182,True,False,True,1,False,koninklijk_besluit,Federal,federal,1,1.0,2026-01-27,2026,exactly 1.00,Koninklijk besluit
+2025009878,True,True,False,7,True,koninklijk_besluit,Federal,federal,1,1.0,2026-01-09,2026,exactly 1.00,Koninklijk besluit
+2025010002,True,False,True,1,True,koninklijk_besluit,Federal,federal,1,1.0,2026-01-09,2026,exactly 1.00,Koninklijk besluit
+2025009924,True,True,False,2,True,koninklijk_besluit,Federal,federal,1,1.0,2026-01-09,2026,exactly 1.00,Koninklijk besluit
+2026000001,True,True,True,3,True,koninklijk_besluit,Federal,federal,1,1.0,2026-01-13,2026,exactly 1.00,Koninklijk besluit
+2025009193,False,False,False,0,False,koninklijk_besluit,Federal,federal,1,1.0,2026-01-27,2026,exactly 1.00,Koninklijk besluit
+2026000767,False,False,False,0,False,ministerieel_besluit,Brussels,region,1,0.9600000381469727,2026-01-30,2026,0.95 to 1.00,Ministerieel besluit
+2025007785,True,True,False,2,True,ministerieel_besluit,Federal,federal,1,0.9800000190734863,2026-01-22,2026,0.95 to 1.00,Ministerieel besluit
+2026000112,True,True,False,8,True,besluit,Flanders,region,1,1.0,2026-01-12,2026,exactly 1.00,Besluit
+2026000296,True,True,False,8,True,besluit,Flanders,region,1,1.0,2026-01-26,2026,exactly 1.00,Besluit
+2026000060,True,True,True,4,True,besluit,Flanders,region,1,1.0,2026-01-12,2026,exactly 1.00,Besluit
+2025009874,False,False,False,0,True,wet,Federal,federal,1,1.0,2026-01-07,2026,exactly 1.00,Wet
+2025009988,False,False,False,0,True,wet,Federal,federal,1,0.9600000381469727,2026-01-06,2026,0.95 to 1.00,Wet
+2023044046,False,False,False,0,False,wet,Federal,federal,1,1.0,2026-01-12,2026,exactly 1.00,Wet
+2026000425,True,True,False,3,True,decreet,Wallonia,region,1,1.0,2026-01-23,2026,exactly 1.00,Decreet
+2026000040,True,True,False,2,True,decreet,Wallonia,region,1,1.0,2026-01-13,2026,exactly 1.00,Decreet
+2026200230,False,False,False,0,False,cao,Federal,federal,1,1.0,2026-02-23,2026,exactly 1.00,Collective labour agreement
+2026001330,False,False,False,0,True,koninklijk_besluit,Federal,federal,1,1.0,2026-02-20,2026,exactly 1.00,Koninklijk besluit
+2026001166,True,True,False,5,True,koninklijk_besluit,Federal,federal,1,1.0,2026-02-26,2026,exactly 1.00,Koninklijk besluit
+2025202781,False,False,False,0,False,cao,Federal,federal,1,0.7999999523162842,2026-02-19,2026,0.75 to 0.85,Collective labour agreement
+2026001192,False,False,False,0,False,koninklijk_besluit,Federal,federal,1,0.8200000524520874,2026-02-19,2026,0.75 to 0.85,Koninklijk besluit
+2026200185,False,False,False,0,False,koninklijk_besluit,Federal,federal,1,0.9600000381469727,2026-02-02,2026,0.95 to 1.00,Koninklijk besluit
+2026000851,False,False,False,0,True,koninklijk_besluit,Federal,federal,1,1.0,2026-02-03,2026,exactly 1.00,Koninklijk besluit
+2026001462,False,False,False,0,False,besluit,Brussels,region,1,0.7599999904632568,2026-02-25,2026,0.75 to 0.85,Besluit
+2026001368,True,True,False,3,True,besluit,Wallonia,region,1,1.0,2026-02-27,2026,exactly 1.00,Besluit
+2026001174,True,True,False,1,True,besluit,Flanders,region,1,1.0,2026-02-23,2026,exactly 1.00,Besluit
+2026001027,False,False,False,0,False,besluit,Wallonia,region,1,0.9199999570846558,2026-02-12,2026,0.85 to 0.95,Besluit
+2026000795,True,True,False,2,True,besluit,Wallonia,region,1,1.0,2026-02-05,2026,exactly 1.00,Besluit
+2026001121,True,True,False,11,True,besluit,Flanders,region,1,1.0,2026-02-16,2026,exactly 1.00,Besluit
+2026000844,True,True,False,3,True,besluit,Flanders,region,1,1.0,2026-02-05,2026,exactly 1.00,Besluit
+2026000732,False,False,False,0,False,wet,Federal,federal,1,1.0,2026-02-05,2026,exactly 1.00,Wet
+2025200412,True,True,True,4,True,besluit,German-speaking Community,community,1,0.9600000381469727,2026-02-04,2026,0.95 to 1.00,Besluit
+2026001291,False,False,False,0,True,wet,Federal,federal,1,1.0,2026-02-20,2026,exactly 1.00,Wet
+2026001286,True,True,False,1,True,wet,Federal,federal,1,1.0,2026-02-27,2026,exactly 1.00,Wet
+2026000560,False,False,False,0,False,wet,Federal,federal,1,0.7999999523162842,2026-02-05,2026,0.75 to 0.85,Wet
+2026001313,False,False,False,0,True,decreet,Flanders,region,1,1.0,2026-02-25,2026,exactly 1.00,Decreet
+2026200320,True,True,False,2,True,decreet,Wallonia,region,1,1.0,2026-02-03,2026,exactly 1.00,Decreet
+2026000871,True,True,False,4,False,decreet,German-speaking Community,community,1,1.0,2026-02-25,2026,exactly 1.00,Decreet
+2026001764,False,False,False,0,False,koninklijk_besluit,Federal,federal,1,0.7999999523162842,2026-03-25,2026,0.75 to 0.85,Koninklijk besluit
+2026002363,True,True,False,7,True,koninklijk_besluit,Federal,federal,1,1.0,2026-03-27,2026,exactly 1.00,Koninklijk besluit
+2026200367,False,False,False,0,False,cao,Federal,federal,1,0.8999999761581421,2026-03-27,2026,0.85 to 0.95,Collective labour agreement
+2026002191,False,False,False,0,False,koninklijk_besluit,Federal,federal,1,1.0,2026-03-23,2026,exactly 1.00,Koninklijk besluit
+2026001736,False,False,False,0,True,koninklijk_besluit,Federal,federal,1,0.9600000381469727,2026-03-31,2026,0.95 to 1.00,Koninklijk besluit
+2026200334,True,False,True,3,False,cao,Federal,federal,1,0.7799999713897705,2026-03-04,2026,0.75 to 0.85,Collective labour agreement
+2026001589,False,False,False,0,False,koninklijk_besluit,Federal,federal,1,1.0,2026-03-16,2026,exactly 1.00,Koninklijk besluit
+2026001346,False,False,False,0,False,koninklijk_besluit,Federal,federal,1,0.9800000190734863,2026-03-02,2026,0.95 to 1.00,Koninklijk besluit
+2026002424,True,False,True,8,True,ministerieel_besluit,Federal,federal,1,0.8200000524520874,2026-03-30,2026,0.75 to 0.85,Ministerieel besluit
+2026001950,False,False,False,0,False,ministerieel_besluit,Federal,federal,1,0.9800000190734863,2026-03-18,2026,0.95 to 1.00,Ministerieel besluit
+2026001505,False,False,False,0,False,ministerieel_besluit,Federal,federal,1,0.9600000381469727,2026-03-04,2026,0.95 to 1.00,Ministerieel besluit
+2026002096,False,False,False,0,False,besluit,Flanders,region,1,0.9600000381469727,2026-03-26,2026,0.95 to 1.00,Besluit
+2026001481,True,True,False,4,True,besluit,Flanders,region,1,0.9800000190734863,2026-03-02,2026,0.95 to 1.00,Besluit
+2026001869,True,True,False,3,True,besluit,Flanders,region,1,1.0,2026-03-13,2026,exactly 1.00,Besluit
+2026001723,True,True,False,9,True,besluit,Wallonia,region,1,1.0,2026-03-12,2026,exactly 1.00,Besluit
+2026002310,False,False,False,0,False,wet,Federal,federal,1,1.0,2026-03-27,2026,exactly 1.00,Wet
+2026001717,False,False,False,0,False,wet,Federal,federal,1,1.0,2026-03-06,2026,exactly 1.00,Wet
+2026002345,True,True,False,2,True,decreet,Flanders,region,1,1.0,2026-03-27,2026,exactly 1.00,Decreet
+2026001888,True,True,False,3,True,decreet,Flanders,region,1,1.0,2026-03-11,2026,exactly 1.00,Decreet
+2026002025,False,False,False,0,False,decreet,Flanders,region,1,1.0,2026-03-20,2026,exactly 1.00,Decreet
+2026002146,True,True,False,11,True,decreet,Wallonia,region,1,1.0,2026-03-23,2026,exactly 1.00,Decreet
+2026001511,False,False,False,0,False,besluit,Flanders,region,1,0.8799999952316284,2026-03-02,2026,0.85 to 0.95,Besluit
+2026003031,True,True,False,3,True,koninklijk_besluit,Federal,federal,1,0.8400000333786011,2026-04-28,2026,0.75 to 0.85,Koninklijk besluit
+2026003089,False,False,False,0,False,koninklijk_besluit,Federal,federal,1,0.7599999904632568,2026-04-27,2026,0.75 to 0.85,Koninklijk besluit
+2026002729,True,True,False,2,True,koninklijk_besluit,Federal,federal,1,0.9800000190734863,2026-04-09,2026,0.95 to 1.00,Koninklijk besluit
+2026002552,True,True,False,5,True,koninklijk_besluit,Federal,federal,1,1.0,2026-04-03,2026,exactly 1.00,Koninklijk besluit
+2026002464,True,True,False,1,True,koninklijk_besluit,Federal,federal,1,0.7799999713897705,2026-04-03,2026,0.75 to 0.85,Koninklijk besluit
+2026002465,True,True,False,1,True,koninklijk_besluit,Federal,federal,1,1.0,2026-04-08,2026,exactly 1.00,Koninklijk besluit
+2026002951,False,False,False,0,False,besluit,Flanders,region,1,1.0,2026-04-21,2026,exactly 1.00,Besluit
+2026002830,False,False,False,0,True,besluit,Flanders,region,1,0.7999999523162842,2026-04-16,2026,0.75 to 0.85,Besluit
+2026002708,False,False,False,0,False,besluit,Flanders,region,1,1.0,2026-04-21,2026,exactly 1.00,Besluit
+2026002780,False,False,False,0,False,wet,Federal,federal,1,1.0,2026-04-21,2026,exactly 1.00,Wet
+2026002494,True,False,True,5,True,wet,Federal,federal,1,1.0,2026-04-02,2026,exactly 1.00,Wet
+2026002492,False,False,False,0,False,wet,Federal,federal,1,1.0,2026-04-02,2026,exactly 1.00,Wet
+2026002190,False,False,False,0,False,wet,Federal,federal,1,1.0,2026-04-01,2026,exactly 1.00,Wet
+2026002394,True,True,False,5,True,wet,Federal,federal,1,1.0,2026-04-01,2026,exactly 1.00,Wet
+2026003034,False,False,False,0,False,decreet,Flanders,region,1,0.9800000190734863,2026-04-23,2026,0.95 to 1.00,Decreet
+2026003095,True,True,False,1,True,decreet,Flanders,region,1,1.0,2026-04-27,2026,exactly 1.00,Decreet
+2026003185,True,True,False,7,True,decreet,Flanders,region,1,1.0,2026-04-30,2026,exactly 1.00,Decreet
