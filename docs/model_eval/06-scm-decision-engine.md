@@ -6,9 +6,122 @@
 > No model is involved in this chapter. Everything here is deterministic Python
 > applied to the stored ledger, and can be re-run any number of times at zero cost.
 
+> **Numbers in this chapter.** §6.1 quotes the Opus 4.8 run over the 246-act
+> 2025-2026 corpus. §6.2 and §6.6 still carry the counts from the earlier Mistral
+> run and have not yet been refreshed; the rules they describe are unchanged, only
+> the tallies are stale.
+
 ---
 
-## 6.1 `obligation_is_ab()` — the SCM tree in code
+## 6.1 The whole call in one place
+
+Before the detail, the short answer to "how does the code decide AB or not AB".
+
+**The model never makes the call.** It fills in six fields per obligation and supplies
+a quote that proves the obligation exists. Everything after that is deterministic
+Python. Three stages stand between a model response and an act-level verdict, and an
+obligation must survive all three.
+
+```mermaid
+flowchart TD
+    M["Model returns N obligations <br/>each with a quote and 6 classification fields"]
+
+    subgraph S1["Stage 1 — evidence gate (main.py:813)"]
+        Q{"Is the quote verbatim <br/>in the source text?"}
+        DROP["<b>Dropped.</b> Never reaches <br/>the decision tree at all."]
+    end
+
+    subgraph S2["Stage 2 — SCM tree, per obligation (main.py:1044)"]
+        T{"Passes all five <br/>SCM checks?"}
+        REJ["<b>Not AB.</b> Every failing check <br/>is recorded in rule_reason."]
+        HIT["<b>Qualifying obligation</b> <br/>scope = business or citizen"]
+    end
+
+    subgraph S3["Stage 3 — roll up to the act (main.py:1187)"]
+        ANY{"Any qualifying <br/>obligation at all?"}
+        YES["<b>ab = True</b>"]
+        NO["<b>ab = False</b>"]
+    end
+
+    M --> Q
+    Q -- no --> DROP
+    Q -- yes --> T
+    T -- no --> REJ
+    T -- yes --> HIT
+    HIT --> ANY
+    REJ --> ANY
+    ANY -- yes --> YES
+    ANY -- no --> NO
+
+    style DROP fill:#4a2f2f,stroke:#8b5a5a,color:#ffffff
+    style REJ fill:#4a2f2f,stroke:#8b5a5a,color:#ffffff
+    style HIT fill:#1f4a3a,stroke:#2f7a5f,color:#ffffff
+    style YES fill:#1f4a3a,stroke:#2f7a5f,color:#ffffff
+```
+
+### Stage 1 — the evidence gate
+
+Covered in full in [chapter 5 §5.5](05-llm-extraction.md#55-validation--four-layers). It belongs in this chapter's
+chain because it runs *before* any SCM reasoning and silently changes the input to it.
+Every obligation must carry a quote that appears **verbatim in the source text**
+(`main.py:813`). Whitespace and case are normalised and both sides are NFC-normalised;
+nothing else is forgiven. An obligation whose quote is not found is dropped entirely.
+
+This is not a formality. It removed 12.3% of Mistral's obligations and 0.3% of Opus's,
+and an act can reach "no AB" purely because nothing survived here. That is exactly what
+the `needs_review` flag in [§6.3](#five-review-triggers) exists to surface.
+
+### Stage 2 — the five checks
+
+An obligation qualifies only if it passes **all five**:
+
+| # | Check | Rejected when | SCM source |
+|---|---|---|---|
+| 1 | `cost_category == "1.1"` | it is a compliance cost, not an administrative burden | Figure 1, Q1 |
+| 2 | `duty_bearer_kind` ∈ `{private_business, private_individual}` | `public_body` (state paperwork is not AB), or `semi_public` (undecidable) | Figure 1, Q3 |
+| 3 | has a recipient, **or** `keep_available` is true | `recipient_kind == "none"` and no keep-in-stock duty, so nobody is ever informed | p9 |
+| 4 | `is_new_here` is true | the duty is inherited from an earlier act | not in SCM |
+| 5 | `act_relation` ∉ `{translates, allocates_budget, repeals, none}` | the act creates nothing | not in SCM |
+
+Figure 1's Q2, "does it stem from government regulation", is satisfied by construction:
+everything in the corpus was published in the Staatsblad.
+
+### Stage 3 — the act-level rule
+
+```python
+"ab": bool(hits),
+```
+
+That is the entire act-level rule. **One qualifying obligation is enough.**
+`ab_business` and `ab_citizen` are then set independently by counting scopes, so a
+single act can be both.
+
+### Two things that are *not* part of the verdict
+
+**`needs_review` never changes `ab`.** It is computed alongside the verdict and reports
+on the strength of the evidence, not on its conclusion. A confirmed act can be flagged
+and an unconfirmed act can be clean.
+
+**Errored acts get `ab = None`, not `False`.** They are excluded from the denominator
+rather than counted as misses. This is why the Opus run's precision figure of "119 of
+246" counts only acts that actually returned a response, and why the failure branch in
+`scm_verdict` emits every column the success branch does.
+
+### What the model actually contributes
+
+The language model's entire contribution to the AB decision is these six fields per
+obligation, plus the quote that proves the obligation is really in the text:
+
+`cost_category` · `duty_bearer_kind` · `recipient_kind` · `keep_available` ·
+`is_new_here` · `act_relation`
+
+Change the rules below and every past run can be re-judged from the stored ledger at
+zero cost. Change the model and everything must be re-extracted. That split is the
+main reason the judgement lives in Python.
+
+---
+
+## 6.2 `obligation_is_ab()` — the SCM tree in code
 
 This is the direct implementation of SCM 2004 Figure 1 (p12), extended with the
 inherited-obligation check.
@@ -124,7 +237,7 @@ per act.
 
 ---
 
-## 6.2 `scm_verdict()` — rolling up to the document
+## 6.3 `scm_verdict()` — rolling up to the document
 
 One row per document, aggregating its obligations:
 
@@ -193,7 +306,7 @@ documents but recovers nothing.
 
 ---
 
-## 6.3 `combine()` — joining verdicts back onto the corpus
+## 6.4 `combine()` — joining verdicts back onto the corpus
 
 Two failure modes are handled explicitly.
 
@@ -214,7 +327,7 @@ the ledger — keeps `ab = NA`, is flagged, and gets `reason = "not assessed"`. 
 
 ---
 
-## 6.4 `obligations_table()` — the sheet a reviewer actually reads
+## 6.5 `obligations_table()` — the sheet a reviewer actually reads
 
 One row per obligation, joining three sources: the cleaned corpus metadata, the
 extracted facts, and the taxonomy labels.
@@ -269,7 +382,7 @@ computed, per obligation.
 
 ---
 
-## 6.5 Results of the current run
+## 6.6 Results of the current run
 
 `extraction_ledger_mistral_run2.jsonl`, 246 documents from 2025–2026.
 
