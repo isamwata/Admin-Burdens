@@ -563,6 +563,8 @@ STRICT_RESPONSE_SCHEMA = _strict_schema(RESPONSE_SCHEMA)
 def _openrouter_caller(model: str, *, api_key: str | None = None,
                        max_tokens: int = 32000, temperature: float = 0.0,
                        seed: int | None = 7, strict_schema: bool = True,
+                       schema: dict | None = None,
+                       schema_name: str = "obligation_extraction",
                        timeout: float = 180.0,
                        max_transport_retries: int = 4) -> Callable[[str, str], str]:
     """Chat-completions caller for OpenRouter.
@@ -608,10 +610,13 @@ def _openrouter_caller(model: str, *, api_key: str | None = None,
     }
 
     if strict_schema:
+        # `schema`/`schema_name` let a second caller (the extraction judge)
+        # reuse this transport with its own output shape. Defaulting to the
+        # extraction schema keeps every existing call site unchanged.
         response_format = {
             "type": "json_schema",
-            "json_schema": {"name": "obligation_extraction", "strict": True,
-                            "schema": STRICT_RESPONSE_SCHEMA},
+            "json_schema": {"name": schema_name, "strict": True,
+                            "schema": schema or STRICT_RESPONSE_SCHEMA},
         }
     else:
         response_format = {"type": "json_object"}
@@ -1099,6 +1104,53 @@ def obligation_is_ab(ob: dict, act_relation: str,
     return True, f"information obligation on a {scope or 'private party'}, created here", scope
 
 
+def record_error(rec) -> str | None:
+    """The error on one record, or None — NaN-safe.
+
+    A ledger row read back through pandas does not carry `None` where the JSON
+    had null. As soon as ONE row in the ledger has an error string, pandas types
+    the whole column as str and fills the empty slots with NaN, and `bool(nan)`
+    is True. A plain `if rec.get("error")` therefore reports every successful
+    document in that ledger as a failed extraction — silently, and only for
+    ledgers that contain at least one real failure, which is why it survived
+    the runs that had none.
+    """
+    err = rec.get("error")
+    if err is None or (isinstance(err, float) and pd.isna(err)):
+        return None
+    return str(err)
+
+
+def ab_blocked_only_by_inheritance(ob: dict, act_relation: str,
+                                   bearers: set[str] = AB_BEARERS_WIDE) -> bool:
+    """True when `is_new_here=false` is the ONLY thing keeping this out.
+
+    Measured on the 45 judge-graded acts: 27% of all confirmed obligations were
+    quoted by both readers and then classified away by both, and `is_new_here`
+    accounts for nearly all of it. Flipping that one field alone requalifies 24
+    of 34. Those obligations are currently dropped with no trace at all, which
+    is the largest silent loss in the pipeline.
+
+    The prompt already argues the point at length, and every model in the sweep
+    read that argument and still got it wrong, so this is not fixable by asking
+    more firmly. A regex on insertion language ("wordt ingevoegd", "luidende")
+    was tried and does not discriminate: it fires on 40% of the errors and 28%
+    of the correct rejections.
+
+    So the honest move is not to overrule the model but to stop losing the
+    disagreement silently. This changes no verdict. It marks the obligations
+    where one contested boolean is the whole difference, so a reviewer can look
+    at the population that a false negative hides in.
+    """
+    if obligation_is_ab(ob, act_relation, bearers)[0]:
+        return False
+    if ob.get("is_new_here"):
+        return False
+    probe = dict(ob)
+    probe["is_new_here"] = True
+    return obligation_is_ab(probe, act_relation, bearers)[0]
+
+
 def scm_verdict(records: pd.DataFrame,
                 bearers: set[str] = AB_BEARERS_WIDE,
                 quote_reject_threshold: float = REVIEW_QUOTE_REJECT_RATE
@@ -1116,11 +1168,13 @@ def scm_verdict(records: pd.DataFrame,
         returned = int(r.get("n_obligations_returned") or 0)
         rate = float(r.get("quote_reject_rate") or 0.0)
 
-        if r.get("error"):
+        err = record_error(r)
+        if err:
             rows.append({"numac": r["numac"], "ab": None,
                          "ab_business": None, "ab_citizen": None,
                          "ab_scope": "", "n_ab_business": 0,
                          "n_ab_citizen": 0, "n_semi_public_pending": 0,
+                         "n_inherited_near_miss": 0,
                          "n_obligations": 0, "n_ab_obligations": 0,
                          "n_quotes_rejected": rejected,
                          "quote_reject_rate": rate,
@@ -1136,8 +1190,8 @@ def scm_verdict(records: pd.DataFrame,
                          "act_relation": r.get("act_relation"),
                          "text_truncated": bool(r.get("text_truncated")),
                          "needs_review": True,
-                         "review_reason": f"extraction failed: {r['error']}",
-                         "reason": f"extraction failed: {r['error']}"})
+                         "review_reason": f"extraction failed: {err}",
+                         "reason": f"extraction failed: {err}"})
             continue
 
         obs = r.get("obligations") or []
@@ -1150,6 +1204,9 @@ def scm_verdict(records: pd.DataFrame,
         n_semi = sum(1 for ob in obs
                      if ob.get("duty_bearer_kind") == "semi_public"
                      and ob.get("cost_category") == AB_COST_CATEGORY)
+        n_inherited = sum(1 for ob in obs
+                          if ab_blocked_only_by_inheritance(
+                              ob, r.get("act_relation"), bearers))
 
         if hits:
             reason = (f"{len(hits)} qualifying obligation(s) "
@@ -1181,6 +1238,11 @@ def scm_verdict(records: pd.DataFrame,
         if n_semi:
             review.append(f"{n_semi} obligation(s) on a semi-public body: "
                           f"counts as AB only if it acts in a market capacity")
+        if n_inherited:
+            review.append(f"{n_inherited} obligation(s) excluded only because "
+                          f"is_new_here=false: qualifying in every other "
+                          f"respect, and this is the field readers get wrong "
+                          f"most often")
 
         rows.append({
             "numac": r["numac"],
@@ -1195,6 +1257,7 @@ def scm_verdict(records: pd.DataFrame,
             "n_ab_business": n_business,
             "n_ab_citizen": n_citizen,
             "n_semi_public_pending": n_semi,
+            "n_inherited_near_miss": n_inherited,
             "io_ids": sorted({h.get("io_id") for h in hits if h.get("io_id")}),
             "act_relation": r.get("act_relation"),
             "n_obligations_returned": returned,
@@ -1326,6 +1389,8 @@ def obligations_table(clean: pd.DataFrame, records: pd.DataFrame,
                 # --- verdict ---
                 "counts_as_ab": is_ab,
                 "ab_scope": scope,
+                "inherited_near_miss": ab_blocked_only_by_inheritance(
+                    ob, r.get("act_relation"), bearers),
                 "model_reason": ob.get("reason"),
                 "rule_reason": why,
                 "contradiction": "; ".join(ob.get("quality_flags") or []),

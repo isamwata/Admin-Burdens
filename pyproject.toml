@@ -1,0 +1,44 @@
+# Packaging for the parts of this repo that other services import.
+#
+# Only `staatsblad_cleaning` is packaged today. `ab_extractor` is deliberately
+# left out: it runs `Taxonomy.load()` at import time against a path derived from
+# the repo layout (`model_eval/data/taxonomy_definitions/`), so installing it
+# into site-packages breaks the import. Packaging it needs the workbook shipped
+# as package data or `AB_TAXONOMY` set, which is work for the extraction block
+# rather than this one.
+#
+# The import names are unchanged on purpose. Everything in this repo reaches
+# these modules by putting `model_eval/` and
+# `model_eval/data_cleaning/exported_db_data_cleaning/` on sys.path, and this
+# file makes `import staatsblad_cleaning` resolve the same way once installed.
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "admin-burdens"
+version = "0.1.0"
+description = "Staatsblad cleaning and administrative burden extraction for the UHasselt corpus."
+requires-python = ">=3.10"
+dependencies = [
+    "pandas>=1.5",
+    # The cleaner falls back to stopword counting without this, which is a
+    # different language detector and therefore a different LANG_PROFILE, a
+    # different zone split and a different llm_text. Not optional if results
+    # are meant to reproduce.
+    "py3langid>=0.3",
+]
+
+# `ab_extractor` gained the two-reader layer while the extraction pipeline was
+# built: matching.py, reconcile.py, verdict.py, act_graph.py, readers.py,
+# fingerprint.py and versions.py. It is still not packaged here, for the reason
+# above: Taxonomy.load() runs at import time against a repo-relative path.
+# The Mage pipeline reaches it through a read-only mount instead, and the
+# droplet will need the taxonomy shipped as package data or AB_TAXONOMY set.
+
+[tool.setuptools]
+packages = ["staatsblad_cleaning"]
+
+[tool.setuptools.package-dir]
+staatsblad_cleaning = "model_eval/data_cleaning/exported_db_data_cleaning/staatsblad_cleaning"
