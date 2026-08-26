@@ -25,6 +25,9 @@ assumed.
 | 8 | [Limitations and next steps](08-limitations-and-next-steps.md) | What is known to be wrong or incomplete, ranked by how much it affects the numbers. |
 | 9 | [The prompt, and a worked example](09-prompt-and-worked-example.md) | The full system prompt verbatim, and one real act traced end to end: source text → model JSON → validation → SCM verdict. |
 | 10 | [Workbook data dictionary](10-workbook-data-dictionary.md) | Every sheet and every column of `ab_analysis.xlsx`, what each value means, and how to read blanks correctly. Start here if you were handed the spreadsheet. |
+| 11 | [The model sweep: workbooks and grades](11-model-sweep-grades.md) | Eight models over one fixed 150-act set: the per-model workbooks, the grades against the judge's ground truth, and where they all fail in the same direction. |
+| 12 | [The two-reader extraction architecture](12-extraction-architecture.md) | The design for large-scale extraction: two blind readers, deterministic reconciliation, and the five experiments that shaped it. What was rejected, and the evidence. |
+| 13 | [Extraction pipeline design](13-extraction-pipeline-design.md) | The build specification: every component, what each one is allowed to decide, and the extraction itself as a LangGraph graph with a validation gate on each reader. |
 
 ---
 
