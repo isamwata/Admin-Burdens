@@ -27,6 +27,7 @@ from __future__ import annotations
 
 import json
 import os
+import random
 import re
 import time
 import unicodedata
@@ -609,6 +610,24 @@ SEEDLESS_PREFIXES = ("anthropic/",)
 # provider, which OpenRouter surfaces verbatim.
 RETRY_STATUS = {408, 409, 429, 500, 502, 503, 504}
 
+# Backoff cap, in seconds. Beyond this a longer wait is not buying anything a
+# re-run would not buy more cheaply.
+BACKOFF_CAP = 30.0
+
+
+def backoff(attempt: int, cap: float = BACKOFF_CAP) -> float:
+    """Exponential backoff with equal jitter.
+
+    Half the wait is fixed and half is random. The fixed half guarantees the
+    provider gets some time; the random half is what stops the two readers
+    colliding. They run concurrently against the same provider, so a 429 hits
+    both at once, and without jitter both would sleep exactly 2, then 4, then 8
+    seconds and retry in lockstep, hammering it in step at the moment it is
+    already struggling.
+    """
+    base = min(2.0 ** attempt, cap)
+    return base / 2 + random.uniform(0, base / 2)
+
 # Failures of the ACCOUNT rather than the request: bad key, no credit, no access.
 # These are not per-document and retrying cannot fix them — see AccountError.
 ACCOUNT_STATUS = {401, 402, 403}
@@ -758,13 +777,13 @@ def _openrouter_caller(model: str, *, api_key: str | None = None,
                     raise AccountError(last_error) from exc
                 if exc.code not in RETRY_STATUS or attempt == max_transport_retries:
                     raise RuntimeError(last_error) from exc
-                time.sleep(min(2 ** attempt, 30))
+                time.sleep(backoff(attempt))
                 continue
             except urllib.error.URLError as exc:
                 last_error = f"network error: {exc.reason}"
                 if attempt == max_transport_retries:
                     raise RuntimeError(last_error) from exc
-                time.sleep(min(2 ** attempt, 30))
+                time.sleep(backoff(attempt))
                 continue
 
             # OpenRouter can answer 200 with an error body when the upstream
@@ -778,7 +797,7 @@ def _openrouter_caller(model: str, *, api_key: str | None = None,
                 if code in ACCOUNT_STATUS:
                     raise AccountError(last_error)
                 if code in RETRY_STATUS and attempt < max_transport_retries:
-                    time.sleep(min(2 ** attempt, 30))
+                    time.sleep(backoff(attempt))
                     continue
                 raise RuntimeError(last_error)
 
@@ -1084,7 +1103,10 @@ class ObligationExtractor:
             except Exception as exc:
                 last_error = f"{type(exc).__name__}: {exc}"
                 if attempt < self.max_retries:
-                    time.sleep(2 * attempt)
+                    # Same curve as the transport layer below it. Linear here
+                    # and exponential there meant the outer retry could fire
+                    # sooner than the inner one it wraps.
+                    time.sleep(backoff(attempt))
 
         return {**base, "act_relation": None, "amended_acts": [],
                 "obligations": [], "problems": [],
