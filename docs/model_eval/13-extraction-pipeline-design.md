@@ -228,14 +228,20 @@ flowchart TD
     S([START]) --> P["<b>prepare</b><br/><i>clean text, zone split</i>"]
     P --> SOL["<b>read_sol</b><br/>GPT-5.6 Sol"]
     P --> KIM["<b>read_kimi</b><br/>Kimi K3"]
-    SOL --> R["<b>reconcile</b><br/><i>plain Python, no model</i>"]
-    KIM --> R
+    SOL --> VS{"<b>validate_sol</b><br/><i>taxonomy, quotes</i>"}
+    KIM --> VK{"<b>validate_kimi</b><br/><i>taxonomy, quotes</i>"}
+    VS -.->|"re-ask"| SOL
+    VK -.->|"re-ask"| KIM
+    VS --> R["<b>reconcile</b><br/><i>plain Python, no model</i>"]
+    VK --> R
     R --> V["<b>scm_verdict</b><br/><i>obligation_is_ab()</i>"]
     V --> W["<b>write_ledger</b><br/><i>append-only JSONL</i>"]
     W --> E([END])
 
     style SOL fill:#1f6f8b,stroke:#0d3d4d,color:#ffffff
     style KIM fill:#1f6f8b,stroke:#0d3d4d,color:#ffffff
+    style VS fill:#5a3a1a,stroke:#8b5a2a,color:#ffffff
+    style VK fill:#5a3a1a,stroke:#8b5a2a,color:#ffffff
     style R fill:#5a3a1a,stroke:#8b5a2a,color:#ffffff
     style V fill:#5a3a1a,stroke:#8b5a2a,color:#ffffff
 ```
@@ -245,8 +251,41 @@ them in the same super-step and runs them concurrently. Neither node reads the
 other's output. This is the single most important property in the design, and
 section 13.6 gives the measurement that justifies it.
 
-They write to separate state keys, so no reducer is needed and no update is
-lost.
+Each reader is followed by a gate. A model asked for nineteen input-output types
+and forty-seven administrative actions will occasionally return a plausible code
+that is not one of them, or quote a sentence that is not in the act. The gate
+asks whether the reading is usable before anything downstream treats it as
+evidence, and it is a free node: it calls no model, only inspects what came
+back.
+
+The pattern is the one LangGraph packages as `ValidationNode`, which validates
+structured output and re-prompts with the errors. That class is not used
+directly. It reads tool calls off an `AIMessage`, and these readers request
+`response_format` over plain HTTP and carry dicts in state, so adopting it would
+mean rewriting the paid reader path onto LangChain chat models to gain a
+conditional edge and twenty lines of comparison.
+
+The gate does not re-derive the taxonomy rule. `validate()` already coerces any
+value outside the vocabulary and counts what it replaced, so the gate reads those
+counters. Two places deriving the same rule would be two places for it to drift.
+
+What follows a failure is a cost decision rather than a quality one. A revision
+is another paid call, so a run with revisions on costs an amount that depends on
+how well the models happen to answer rather than on how many acts there are. The
+default is therefore zero revisions: a failed reading is kept, and the gate's
+verdict is written onto the record rather than left in graph state, because
+everything downstream reads the ledger and not the graph. The record carries
+`validated`, the problems in `validation_problems`, and `accepted_unvalidated`
+where the revisions ran out. Where a revision did happen, `rejected_before` says
+what was wrong with the answer it replaced.
+A reading known to be shaky is worth more than no reading, provided the doubt
+travels with it. Where a revision is allowed, the errors are appended to the user
+message and not to the system prompt, so `prompt_sha256` and therefore
+`read_fingerprint` do not change: it is still the same question about the same
+act, and so still comparable to every other reading in the ledger.
+
+The readers write to separate state keys, so no reducer is needed and no update
+is lost.
 
 ```python
 class ActState(TypedDict):
@@ -275,13 +314,14 @@ down why.
 | `prepare` | no | text cleaning and zone splitting |
 | `read_sol` | yes | what the text says |
 | `read_kimi` | yes | what the text says |
+| `validate_sol`, `validate_kimi` | no | whether a reading is usable, and whether to re-ask |
 | `reconcile` | no | which obligations agree |
 | `scm_verdict` | no | whether an obligation is a burden |
 | `write_ledger` | no | nothing, it records |
 | `collect` | no | nothing, it appends |
 | `write_workbook` | no | presentation |
 
-Two of ten nodes call a model, and both are confined to reporting what the act
+Two of twelve nodes call a model, and both are confined to reporting what the act
 text contains. The administrative burden verdict is computed by
 `obligation_is_ab()` in Python, from fields the models supplied. That boundary
 is the reason a reviewer can be told exactly why any obligation was rejected.
