@@ -80,7 +80,8 @@ def openrouter_factory(api_key: str | None = None) -> CallerFactory:
     return factory
 
 
-def read_one(reader: Reader, row, caller_factory: CallerFactory) -> dict:
+def read_one(reader: Reader, row, caller_factory: CallerFactory,
+             feedback: str = "") -> dict:
     """One reader, one act. Returns the ledger record; never raises for a
     per-document failure, and always raises AccountError.
 
@@ -89,30 +90,61 @@ def read_one(reader: Reader, row, caller_factory: CallerFactory) -> dict:
     futile calls and six seconds of backoff on each to record 226 identical
     failures. That must abort the batch, not be logged per act.
     """
-    extractor = ObligationExtractor(model=reader.model,
-                                    caller=caller_factory(reader))
+    caller = caller_factory(reader)
+    if feedback:
+        # Appended to the user message rather than the system prompt, so the
+        # correction sits next to the document it is about and the system prompt
+        # stays byte-identical. That matters: prompt_sha256 is computed from the
+        # system prompt and the template, and a retry must not look like a
+        # different run.
+        base = caller
+
+        def caller(system: str, user: str, _base=base, _fb=feedback) -> str:
+            return _base(system, user + _fb)
+
+    extractor = ObligationExtractor(model=reader.model, caller=caller)
     rec = extractor.extract_one(row)
     rec["reader"] = reader.name
     rec["read_fingerprint"] = reader.fingerprint
     return rec
 
 
-def make_node(reader: Reader, caller_factory: CallerFactory):
-    """A LangGraph node for one reader.
+def make_node(reader: Reader, caller_factory: CallerFactory,
+              max_revisions: int = 0):
+    """A LangGraph node for one reader, which re-reads on request.
 
-    Each reader writes its own state key, so the two can run at the same time
-    without a reducer and without either losing an update.
+    `max_revisions` is the number of times this reader may be asked again after
+    a failed validation. Zero by default, because every retry is a paid call and
+    a silent one: the cost of a run would depend on output quality rather than on
+    the number of acts.
     """
 
     def node(state: dict) -> dict:
         row = pd.Series(state["row"])
-        rec = read_one(reader, row, caller_factory)
+        prior = (state.get("validation") or {}).get(reader.name) or {}
+        attempts = int(prior.get("attempts") or 0)
+        feedback = prior.get("feedback") or "" if attempts else ""
+
+        rec = read_one(reader, row, caller_factory, feedback=feedback)
+        rec["attempts"] = attempts + 1
+        rec["revised"] = bool(feedback)
+        # Why the previous attempt was rejected, carried into the record that
+        # replaces it. Without this the ledger says a reading was re-asked but
+        # not what was wrong with the first try, and "which vocabulary do the
+        # models get wrong most often" becomes unanswerable after the fact.
+        if feedback:
+            rec["rejected_before"] = list(prior.get("problems") or [])
+
         kept = len(rec.get("obligations") or [])
         rejected = rec.get("n_quotes_rejected", 0)
         detail = f"  ERROR {str(rec['error'])[:60]}" if rec.get("error") else ""
-        print(f"    {reader.name:<5}: {kept} kept, {rejected} quote-rejected{detail}",
-              flush=True)
+        again = f"  (re-read {attempts + 1} of {max_revisions + 1})" if attempts else ""
+        print(f"    {reader.name:<5}: {kept} kept, {rejected} quote-rejected"
+              f"{detail}{again}", flush=True)
         return {reader.name: rec}
 
     node.__name__ = f"read_{reader.name}"
     return node
+
+
+

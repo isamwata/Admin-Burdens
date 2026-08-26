@@ -1156,6 +1156,34 @@ class ObligationExtractor:
 # Act relations where any obligation present is inherited, not created here.
 NON_CREATING = {"translates", "allocates_budget", "repeals", "none"}
 
+# Which origins make a burden attributable to the act being analysed.
+#
+# Both of the first two do. An act that creates a duty outright plainly does.
+# An act that fixes the deadlines, the form, the recipient, the frequency and
+# the data required for a duty decided elsewhere also does: that work begins
+# with this act, and it is work somebody has to perform. Only a provision that
+# points at an unchanged duty creates nothing.
+#
+# Counting only created_here charges the whole burden of a framework to the
+# framework act and nothing to the dozens of execution besluiten that make it
+# operable, which is where the work actually lands.
+ATTRIBUTABLE_ORIGINS = {"created_here", "implements_framework"}
+
+
+def is_attributable(ob: dict) -> bool:
+    """Is this duty attributable to the act it was found in?
+
+    Reads `duty_origin` where it is present and falls back to `is_new_here`
+    where it is not. The fallback is not cosmetic: obligations extracted before
+    duty_origin existed carry only the boolean, `obligation` in the register is
+    append-only so they can never be backfilled, and a verdict re-derived over
+    a mixed ledger has to treat both kinds.
+    """
+    origin = ob.get("duty_origin")
+    if origin:
+        return origin in ATTRIBUTABLE_ORIGINS
+    return bool(ob.get("is_new_here"))
+
 # Duty-bearer kinds that generate administrative burden.
 #
 # SCM 2004 figure 1 branches on "Does the information obligation relate to
@@ -1193,7 +1221,7 @@ def obligation_is_ab(ob: dict, act_relation: str,
       1. Is there an information obligation?      -> the record exists
       2. Does it stem from government regulation? -> it is in the Staatsblad
       3. Who does it fall on?                     -> duty_bearer_kind, scope
-      4. Is it created by THIS act?               -> is_new_here, act_relation
+      4. Is it attributable to THIS act?          -> duty_origin, act_relation
 
     Step 3 records the scope rather than gating on it. Figure 1 sends a
     non-business obligation to "AB, but not for businesses", so a citizen duty
@@ -1230,8 +1258,13 @@ def obligation_is_ab(ob: dict, act_relation: str,
         reasons.append("no recipient and no duty to keep the information "
                        "available: not an information obligation")
 
-    if not ob.get("is_new_here"):
-        reasons.append("obligation inherited from an earlier act")
+    if not is_attributable(ob):
+        origin = ob.get("duty_origin")
+        reasons.append(
+            f"duty_origin={origin} is not attributable to this act"
+            if origin else
+            "obligation inherited from an earlier act (is_new_here=false, "
+            "no duty_origin recorded)")
     if act_relation in NON_CREATING:
         reasons.append(f"act_relation={act_relation} creates nothing")
 
@@ -1239,7 +1272,12 @@ def obligation_is_ab(ob: dict, act_relation: str,
         return False, "; ".join(reasons), ""
 
     scope = AB_BEARER_SCOPE.get(kind, "")
-    return True, f"information obligation on a {scope or 'private party'}, created here", scope
+    origin = ob.get("duty_origin")
+    how = {"created_here": "created here",
+           "implements_framework": "operationalised here"}.get(origin,
+                                                              "created here")
+    return True, (f"information obligation on a {scope or 'private party'}, "
+                  f"{how}"), scope
 
 
 def record_error(rec) -> str | None:
@@ -1282,9 +1320,13 @@ def ab_blocked_only_by_inheritance(ob: dict, act_relation: str,
     """
     if obligation_is_ab(ob, act_relation, bearers)[0]:
         return False
-    if ob.get("is_new_here"):
+    if is_attributable(ob):
         return False
     probe = dict(ob)
+    # Flip both, because either could be the field carrying the answer: a record
+    # from before duty_origin existed has only the boolean, and one written
+    # since has both and they must agree.
+    probe["duty_origin"] = "created_here"
     probe["is_new_here"] = True
     return obligation_is_ab(probe, act_relation, bearers)[0]
 

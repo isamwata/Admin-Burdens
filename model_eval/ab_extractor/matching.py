@@ -24,11 +24,11 @@ COMPARED_FIELDS = ("io_id", "cost_category", "duty_bearer_kind",
                    "recipient_kind", "action", "frequency", "keep_available",
                    "is_new_here")
 
-# Which field decides whether a burden is attributable to THIS act. Moves to
-# `duty_origin` once the revised prompt ships; at that point is_new_here becomes
-# true for implements_framework too and the inheritance probe stops measuring
-# what it was built to measure.
-ATTRIBUTION_FIELD = "is_new_here"
+# Which field decides whether a burden is attributable to THIS act. Now
+# duty_origin: three categories rather than a boolean, of which the first two
+# are attributable. `is_new_here` is still read as a fallback for records
+# extracted before duty_origin existed. See is_attributable in main.
+ATTRIBUTION_FIELD = "duty_origin"
 
 
 def same(a: str, b: str) -> bool:
