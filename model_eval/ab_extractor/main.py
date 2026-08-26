@@ -93,6 +93,23 @@ ACT_RELATIONS = [
     "none",
 ]
 
+# Where the duty comes from, and what this act does about it. Three categories,
+# not two: an act that fixes the deadlines, forms and recipient of a duty
+# decided elsewhere is doing something real, and collapsing it into either
+# "created here" or "just a reference" loses that. The first two are both
+# attributable to the act.
+DUTY_ORIGINS = ["created_here", "implements_framework", "restates_elsewhere"]
+
+# The kind of instrument the duty ultimately comes from. Categorised rather than
+# free text so burdens can be grouped by upstream source, which is the point of
+# recording it.
+SOURCE_KINDS = ["eu_regulation", "eu_directive", "eu_decision", "treaty",
+                "national_act", "other", "none"]
+
+# What the act under analysis does to that upstream duty.
+NATIONAL_ROLES = ["creates", "implements", "operationalises", "references",
+                  "none"]
+
 FREQUENCIES = ["event_triggered", "annual", "monthly", "quarterly",
                "per_application", "one_off", "continuous", "other"]
 
@@ -108,8 +125,10 @@ RESPONSE_SCHEMA = {
                 "type": "object",
                 "required": ["provision", "quote", "duty_bearer",
                              "duty_bearer_kind", "recipient_kind", "io_id",
-                             "cost_category", "reason",
-                             "keep_available", "is_new_here"],
+                             "cost_category", "io_reason", "ab_reason",
+                             "keep_available", "is_new_here",
+                             "duty_origin", "source_kind", "source_ref",
+                             "national_role"],
                 "properties": {
                     "provision": {"type": "string"},
                     "quote": {"type": "string"},
@@ -125,7 +144,8 @@ RESPONSE_SCHEMA = {
                                       "enum": COST_CATEGORIES},
                     "admin_actions": {"type": "array",
                                       "items": {"type": "string"}},
-                    "reason": {"type": "string"},
+                    "io_reason": {"type": "string"},
+                    "ab_reason": {"type": "string"},
                     "data_items": {"type": "array", "items": {"type": "string"}},
                     "trigger": {"type": "string"},
                     "frequency": {"type": "string", "enum": FREQUENCIES},
@@ -134,6 +154,13 @@ RESPONSE_SCHEMA = {
                     # request is an information obligation in its own right.
                     "keep_available": {"type": "boolean"},
                     "is_new_here": {"type": "boolean"},
+                    "duty_origin": {"type": "string",
+                                    "enum": DUTY_ORIGINS},
+                    "source_kind": {"type": "string",
+                                    "enum": SOURCE_KINDS},
+                    "source_ref": {"type": "string"},
+                    "national_role": {"type": "string",
+                                      "enum": NATIONAL_ROLES},
                     "note": {"type": "string"},
                 },
             },
@@ -185,18 +212,40 @@ For each obligation return:
                      Only 1.1 is administrative burden.
   admin_actions      the administrative actions a normally efficient actor must
                      perform, as AA codes (e.g. ["AH-2.1","AH-3.1","AH-6.4"])
-  reason             one or two sentences, in English, citing the article, on
-                     WHY this is the io_id and cost_category you chose
+  io_reason          one or two sentences, in English, citing the article, on
+                     WHY this is an information obligation at all, and why this
+                     io_id. Answer the question "what information must be
+                     procured or prepared, and made available to whom".
+  ab_reason          one or two sentences, separately, on WHY this does or does
+                     not fall in cost_category 1.1. Name the bearer, the
+                     capacity they act in, and who ultimately pays. These are
+                     two different judgements and must not be merged into one
+                     sentence; a reviewer needs to be able to disagree with one
+                     without disagreeing with the other.
   data_items         the specific pieces of information required, if stated
   trigger            what sets the duty off, in the source language
   frequency          one of {FREQUENCIES}
   keep_available     true if the duty is to RETAIN or HOLD information so it
                      can be produced, shown or sent when asked for, rather
                      than sent in of its own accord. See the rule below.
-  is_new_here        true if THIS act creates the duty — INCLUDING when it does
-                     so by inserting or replacing an article in another act;
-                     false if it merely references, translates or re-denominates
-                     a duty that already existed. See the amending-act rule.
+  is_new_here        true if the duty is attributable to THIS act, false if it
+                     is not. Derived from duty_origin: true for created_here and
+                     implements_framework, false for restates_elsewhere. Set it
+                     consistently with duty_origin or the record is flagged.
+  duty_origin        one of {DUTY_ORIGINS}. The three-way answer to "where does
+                     this duty come from". See the amending-act rule below; this
+                     is the field the attribution rests on.
+  source_kind        one of {SOURCE_KINDS}. The kind of instrument the duty
+                     ultimately comes from. Use "none" only when this act
+                     created it outright.
+  source_ref         that instrument, as the act in front of you cites it.
+                     Copy the citation, e.g. "Verordening (EU) 2016/679" or
+                     "de wet van 8 april 1965". Empty string if source_kind is
+                     "none".
+  national_role      one of {NATIONAL_ROLES}. What THIS act does to that duty:
+                     creates it, implements it, operationalises it by fixing
+                     the form, deadline, recipient, frequency or data required,
+                     or merely references it unchanged.
 
 === THE RECIPIENT RULE — INFORMATION NEED NOT BE SENT ANYWHERE ===
 
@@ -302,36 +351,86 @@ Name the destination in `reason` instead: "Art. 4 inserts Art. 8/1 into the
 decree of 3 May 2019, requiring the employer to ...". The reviewer checking your
 work has THIS act in front of them, not the one it amends.
 
---- is_new_here: did the duty EXIST before this act? ---
+--- duty_origin: where does the duty come from? ---
 
 Ask one question. If this act had never been published, would the duty-bearer
-have to do this? If not, this act creates the duty — whatever mechanism it used
-to do so.
+have to do this, and in this form? Then choose one of three.
 
-  is_new_here = TRUE
+  created_here
     - This act inserts a new article imposing a duty that did not exist before
       ("wordt een artikel 8/1 ingevoegd, luidende: ...").
     - This act replaces an article and the replacement requires information the
       old one did not: a new report, a new register, extra data items.
-    - This act extends an existing duty to a group not previously covered. Those
-      people had no such duty until now, so for them it is new.
+    - This act extends an existing duty to a group not previously covered.
+      Those people had no such duty until now, so for them it is new.
 
-  is_new_here = FALSE
+  implements_framework
+    - The duty exists in substance in a parent act, in earlier general
+      legislation, in a treaty or in EU law, and THIS text fixes the modalities:
+      the deadlines, the form, the register, the frequency, the data required,
+      the named body it applies to. The obligation is real and operative, and
+      the work it costs begins with this act, but the decision to impose it was
+      taken elsewhere.
+    - Typical shape: a besluit adopted "in uitvoering van artikel X van de wet"
+      that sets out a procedure for one named institution. Or a national act
+      that gives an EU regulation its Belgian machinery.
+    - Name the framework in source_ref. If you cannot name it, you are probably
+      looking at created_here.
+
+  restates_elsewhere
     - This act only points at a duty created elsewhere ("overeenkomstig artikel
-      5 van het besluit van 3 mei 2019").
+      5 van het besluit van 3 mei 2019") and changes nothing about it.
     - This act changes wording, amounts, dates, cross-references or terminology
-      without changing what information must be supplied.
+      without changing what information must be supplied, when, or by whom.
     - This act repeals or narrows a duty.
-    - The duty comes from a treaty, convention or EU instrument that this act
-      approves or gives effect to. That instrument created it, not this act.
-      Still emit the obligation, with is_new_here=false, so the reviewer can see
-      what is being brought into force.
+    - This act approves a treaty or convention and adds nothing operative of
+      its own. The instrument created the duty and this act does not shape it.
+      Still emit the obligation, so the reviewer can see what is being brought
+      into force.
 
-"It is an amending act" is NOT by itself a reason to set is_new_here=false.
+Why the middle category exists. Measuring the STOCK of obligations counts all
+three. Attributing burden to the act that caused it counts the first two: both
+create work that begins with this act. Only the third creates nothing. Without
+the middle category, an execution besluit that sets every deadline and form for
+a duty looks identical to a passing cross-reference, and the real work it
+imposes disappears from the measurement.
+
+"It is an amending act" is NOT by itself a reason to choose restates_elsewhere.
 Amendment is the ordinary way Belgian law creates new duties. An act that
 inserts a brand-new reporting requirement into an existing decree has created
-that requirement, and the burden begins when it takes effect. Marking it false
-deletes a real administrative burden from the measurement.
+that requirement, and the burden begins when it takes effect.
+
+--- source_kind, source_ref and national_role: the chain ---
+
+A reference to another instrument is not a problem. It is information, provided
+the instrument and this act's role towards it can both be identified.
+
+Record the instrument the duty ultimately comes from in source_kind and
+source_ref, and what THIS act does about it in national_role. This matters most
+where the upstream source is EU law or an international treaty, because then the
+duty and the national act that gives it operational effect are two different
+things and both need to be visible.
+
+  Worked example. A besluit fixes the reporting template and the annual
+  deadline for a duty that Regulation (EU) 2016/679 imposes in substance.
+
+      duty_origin    "implements_framework"
+      source_kind    "eu_regulation"
+      source_ref     "Verordening (EU) 2016/679"
+      national_role  "operationalises"
+      is_new_here    true
+
+  Contrast. An act approves an air transport agreement and adds nothing of its
+  own; the agreement itself obliges airlines to file operating programmes.
+
+      duty_origin    "restates_elsewhere"
+      source_kind    "treaty"
+      source_ref     "Luchtvervoersovereenkomst tussen ..."
+      national_role  "references"
+      is_new_here    false
+
+When this act created the duty outright, set source_kind to "none", source_ref
+to the empty string and national_role to "creates".
 
 --- act_relation is about the ACT; is_new_here is about each OBLIGATION ---
 
@@ -834,6 +933,29 @@ class ObligationExtractor:
                                 f"{ob.get('cost_category')!r}")
                 ob["cost_category"] = "none"
                 n_coerced += 1
+            # The three attribution fields. Coerced rather than rejected: an
+            # unrecognised value is a labelling mistake, and dropping the
+            # obligation over it would lose a real finding. Every coercion is
+            # counted, so the rate stays visible.
+            if ob.get("duty_origin") not in DUTY_ORIGINS:
+                problems.append(f"obligation {i}: unknown duty_origin "
+                                f"{ob.get('duty_origin')!r}")
+                # Fall back to what is_new_here implies rather than to a fixed
+                # value, so the record stays internally consistent.
+                ob["duty_origin"] = ("created_here" if ob.get("is_new_here")
+                                     else "restates_elsewhere")
+                n_coerced += 1
+            if ob.get("source_kind") not in SOURCE_KINDS:
+                problems.append(f"obligation {i}: unknown source_kind "
+                                f"{ob.get('source_kind')!r}")
+                ob["source_kind"] = "other"
+                n_coerced += 1
+            if ob.get("national_role") not in NATIONAL_ROLES:
+                problems.append(f"obligation {i}: unknown national_role "
+                                f"{ob.get('national_role')!r}")
+                ob["national_role"] = "none"
+                n_coerced += 1
+
             bad = [a for a in (ob.get("admin_actions") or []) if a not in AA_IDS]
             if bad:
                 problems.append(f"obligation {i}: unknown actions {bad}")
@@ -850,6 +972,22 @@ class ObligationExtractor:
             # cannot see: the quote can be perfectly verbatim and the
             # classification still incoherent.
             contradictions = []
+            # is_new_here is derived from duty_origin, so a disagreement is not
+            # a coercible typo: the model reasoned one way and answered another,
+            # and either answer could be the mistaken one.
+            implied = ob.get("duty_origin") in ("created_here",
+                                                "implements_framework")
+            if bool(ob.get("is_new_here")) != implied:
+                contradictions.append(
+                    f"duty_origin={ob.get('duty_origin')} implies "
+                    f"is_new_here={implied} but the record says "
+                    f"{bool(ob.get('is_new_here'))}")
+            if (ob.get("source_kind") == "none") != (
+                    ob.get("duty_origin") == "created_here"):
+                contradictions.append(
+                    f"source_kind={ob.get('source_kind')!r} does not match "
+                    f"duty_origin={ob.get('duty_origin')!r}: only a duty "
+                    f"created outright has no upstream source")
             if ob.get("cost_category") == AB_COST_CATEGORY:
                 # keep_available exempts this: a retention duty legitimately
                 # has no addressee until someone asks (SCM 2004 p9).
@@ -1391,6 +1529,11 @@ def obligations_table(clean: pd.DataFrame, records: pd.DataFrame,
                 "ab_scope": scope,
                 "inherited_near_miss": ab_blocked_only_by_inheritance(
                     ob, r.get("act_relation"), bearers),
+                # io_reason and ab_reason replaced a single `reason`. Ledger
+                # records written before that only carry the old field, so both
+                # are read.
+                "io_reason": ob.get("io_reason") or ob.get("reason"),
+                "ab_reason": ob.get("ab_reason"),
                 "model_reason": ob.get("reason"),
                 "rule_reason": why,
                 "contradiction": "; ".join(ob.get("quality_flags") or []),
