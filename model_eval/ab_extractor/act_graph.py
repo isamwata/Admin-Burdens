@@ -139,6 +139,20 @@ def _make_validator(reader: Reader, max_revisions: int, check_kwargs: dict):
             # more than no reading, provided the doubt travels with it.
             "accepted_unvalidated": bool(not result.ok and exhausted),
         }
+        # The gate's verdict has to travel on the record, not only in graph
+        # state. The ledger is written from the records, and everything
+        # downstream reads the ledger rather than this state, so a flag that
+        # lives only here is a flag nobody downstream can act on. An `error`
+        # record is left alone: check() passes it through without judging it, so
+        # stamping it validated would be a claim the gate never made.
+        stamped = None
+        if rec and rec.get("error") is None:
+            stamped = {**rec, "validated": result.ok}
+            if not result.ok:
+                stamped["validation_problems"] = result.problems
+                if exhausted:
+                    stamped["accepted_unvalidated"] = True
+
         if result.ok:
             if attempts > 1:
                 print(f"    {reader.name:<5}: passed validation on attempt "
@@ -149,7 +163,10 @@ def _make_validator(reader: Reader, max_revisions: int, check_kwargs: dict):
         else:
             print(f"    {reader.name:<5}: failed validation, asking again: "
                   f"{result.problems[0]}", flush=True)
-        return {"validation": {reader.name: entry}}
+        out = {"validation": {reader.name: entry}}
+        if stamped is not None:
+            out[reader.name] = stamped
+        return out
 
     node.__name__ = f"validate_{reader.name}"
     return node
