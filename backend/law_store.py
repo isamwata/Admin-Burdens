@@ -229,7 +229,9 @@ def store_chunks(items: list[dict], conn=None) -> int:
             word_count  = EXCLUDED.word_count,
             prediction  = EXCLUDED.prediction,
             certainty   = EXCLUDED.certainty,
-            embedding   = EXCLUDED.embedding,
+            embedding   = CASE WHEN law_chunks.text != EXCLUDED.text
+                               THEN EXCLUDED.embedding
+                               ELSE law_chunks.embedding END,
             title       = EXCLUDED.title,
             pub_date    = EXCLUDED.pub_date,
             url         = EXCLUDED.url

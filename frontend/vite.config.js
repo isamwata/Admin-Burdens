@@ -7,7 +7,7 @@ export default defineConfig({
     port: 3000,
     proxy: {
       // In dev, proxy /api calls to the backend so you don't need CORS config
-      '/api': 'http://localhost:8000',
+      '/api': 'http://localhost:8001',
     },
   },
 })

@@ -56,19 +56,25 @@ from backend.law_store import create_table, store_chunks, get_stats
 with open(os.path.join(_root, "config.json")) as f:
     CONFIG = json.load(f)
 
-# Only substantive doc types — skip Bericht, Reglement (handled by scraper too)
+# All document types — no filtering, matches original scraper behaviour
 BATCH_DOC_TYPES = [
     "Koninklijk besluit",
     "Ministerieel besluit",
     "Wet",
     "Decreet",
-    "Ordonnantie",
     "Besluit",
-    "Programmawet",
-    "Financiewet",
-    "Samenwerkingsakkoord",
-    "Verdrag",
+    "Ordonnantie",
+    "Verordening",
     "Omzendbrief",
+    "Circulaire",
+    "Bericht",
+    "Beschikking",
+    "Financiewet",
+    "Programmawet",
+    "Reglement",
+    "Verdrag",
+    "Samenwerkingsakkoord",
+    "Beroepsverenigingen",
 ]
 
 BACKFILL_START = date(1997, 6, 1)
@@ -246,6 +252,9 @@ def parse_args():
                         help="List pending months without processing")
     parser.add_argument("--stats", action="store_true",
                         help="Print DB stats and exit")
+    parser.add_argument("--force", action="store_true",
+                        help="Reset all 'done' log entries so every month is reprocessed "
+                             "(use once after changing scraper/filter logic)")
     return parser.parse_args()
 
 
@@ -271,6 +280,12 @@ def main():
     ensure_scrape_log(conn)
     create_table(conn=conn)
 
+    if args.force:
+        with conn.cursor() as cur:
+            cur.execute("UPDATE scrape_log SET status = 'pending' WHERE status = 'done'")
+        conn.commit()
+        print("⚠️  --force: reset all 'done' log entries — every month will be reprocessed")
+
     today = date.today()
 
     if args.month:
@@ -283,6 +298,14 @@ def main():
     doc_types = args.doc_types
 
     pending = get_pending_months(conn, start, end, doc_types)
+
+    # Cloud Run Tasks parallelism — each task processes its own slice
+    task_index = int(os.environ.get("CLOUD_RUN_TASK_INDEX", 0))
+    task_count = int(os.environ.get("CLOUD_RUN_TASK_COUNT", 1))
+    if task_count > 1:
+        pending = pending[task_index::task_count]
+        print(f"Task {task_index}/{task_count-1}: assigned {len(pending)} pairs")
+
     total = len(pending)
     print(f"\nPending: {total} (month, doc_type) pairs to process")
 
